@@ -10,7 +10,7 @@ export function getLocale(): Locale {
 
 /** Keep identifiers and game state independent of translated display text. */
 export function translate(locale: Locale, source: string, ...values: unknown[]): string {
-  const pattern = locale === 'en' ? (catalog[source] ?? source) : source;
+  const pattern = locale === 'en' && Object.hasOwn(catalog, source) ? catalog[source] : source;
   return pattern.replace(/__RS(\d+)__/g, (match, index: string) =>
     Number(index) < values.length ? String(values[Number(index)]) : match);
 }

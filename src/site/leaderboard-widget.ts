@@ -1,4 +1,4 @@
-import { tr } from "../i18n";
+import { getLocale, tr } from "../i18n";
 import type { DifficultyId, EpisodeId } from '../game/core';
 import { DIFFICULTY_META, DIFFICULTY_ORDER, EPISODE_LABELS, HERO_LABELS, formatDuration, type LeaderboardEntry } from '../game/leaderboard';
 import { getOnlineLeaderboard, type OnlineScope } from '../game/online-leaderboard';
@@ -13,7 +13,7 @@ function message(body: HTMLElement, value: string, isError = false): void {
   element.appendChild(p);
   if (!isError) {
     const link = document.createElement('a');
-    link.href = '/play/';
+    link.href = getLocale() === 'en' ? '/en/play/' : '/play/';
     link.className = 'lb-empty-link';
     link.textContent = tr("Открыть миссию →");
     element.appendChild(link);
@@ -54,7 +54,7 @@ function renderRows(body: HTMLElement, diff: DifficultyId, entries: LeaderboardE
     main.append(name, meta);
     const score = document.createElement('span');
     score.className = 'lb-score';
-    score.textContent = entry.score.toLocaleString('ru-RU');
+    score.textContent = entry.score.toLocaleString(getLocale() === 'en' ? 'en-US' : 'ru-RU');
     li.append(rank, main, score);
     ol.append(li);
   }
