@@ -1,39 +1,45 @@
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 
 const dist = new URL('../dist/', import.meta.url);
-const catalog = JSON.parse(await readFile(new URL('../src/site/site-en.json', import.meta.url), 'utf8'));
+const catalogs = Object.fromEntries(await Promise.all(['ru', 'en'].map(async locale => [locale, JSON.parse(await readFile(new URL(`../src/site/site-${locale}.json`, import.meta.url), 'utf8'))])));
 const cyr = /[А-Яа-яЁё]/;
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const get = s => {
+const get = (s, locale) => {
+  const catalog = catalogs[locale];
   if (!cyr.test(s)) return s;
-  if (!Object.hasOwn(catalog, s)) throw new Error('Missing English translation: ' + s);
+  if (!Object.hasOwn(catalog, s)) {
+    if (locale === 'ru') return s;
+    throw new Error('Missing English translation: ' + s);
+  }
   return catalog[s];
 };
 const tokens = /<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<!--[\s\S]*?-->|<(?:[^>"']|"[^"]*"|'[^']*')+>|[^<]+/gi;
 const attrs = /(\b(?:title|alt|aria-label|placeholder|content|aria-description)=")([^"]*)"/gi;
-function jsonLd(value) {
-  if (Array.isArray(value)) return value.map(jsonLd);
+function jsonLd(value, locale) {
+  if (Array.isArray(value)) return value.map(v => jsonLd(v, locale));
   if (value !== null && typeof value === 'object')
-    return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, k === 'inLanguage' ? 'en' : jsonLd(v)]));
-  return typeof value === 'string' ? get(value) : value;
+    return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, k === 'inLanguage' ? locale : jsonLd(v, locale)]));
+  return typeof value === 'string' ? get(value, locale) : value;
 }
-function englishHtml(source, routes) {
+function localizedHtml(source, routes, locale) {
   return source.replace(tokens, part => {
     if (/^<script\b/i.test(part)) {
       if (!/type="application\/ld\+json"/i.test(part)) return part;
       return part.replace(/>([\s\S]*)<\/script\s*>$/i, (_, json) =>
-        '>' + JSON.stringify(jsonLd(JSON.parse(json))).replaceAll('<', '\\u003c') + '</script>');
+        '>' + JSON.stringify(jsonLd(JSON.parse(json), locale)).replaceAll('<', '\\u003c') + '</script>');
     }
     if (/^<(?:style\b|!--)/i.test(part)) return part;
     if (part.startsWith('<')) return part
-      .replace(/^<html lang="ru"/i, '<html lang="en"')
-      .replace(attrs, (match, prefix, value) => cyr.test(value) ? prefix + esc(get(value)) + '"' : match)
+      .replace(/^<html lang="ru"/i, '<html lang="' + locale + '"')
+      .replace(attrs, (match, prefix, value) => get(value, locale) !== value ? prefix + esc(get(value, locale)) + '"' : match)
       .replace(/\bhref="(\/[^"]*)"/g, (match, href) => {
         const path = href.split(/[?#]/, 1)[0];
-        return routes.has(path) ? 'href="/en' + href + '"' : match;
+        return locale === 'en' && routes.has(path) ? 'href="/en' + href + '"' : match;
       });
     if (!cyr.test(part)) return part;
-    return part.replace(part.trim(), esc(get(part.trim())));
+    const original = part.trim();
+    const translated = get(original, locale);
+    return translated === original ? part : part.replace(original, () => esc(translated));
   });
 }
 function languageSwitch(source, route, locale) {
@@ -67,8 +73,8 @@ for (const page of pages) {
   const url = new URL(page, dist);
   const source = await readFile(url, 'utf8');
   const route = '/' + page.slice(0, -'index.html'.length);
-  const en = languageSwitch(englishHtml(source, routes), route, 'en');
-  const ru = languageSwitch(source, route, 'ru');
+  const en = languageSwitch(localizedHtml(source, routes, 'en'), route, 'en');
+  const ru = languageSwitch(localizedHtml(source, routes, 'ru'), route, 'ru');
   if (!en.includes('data-rs-language="ru"') || !ru.includes('data-rs-language="en"'))
     throw new Error('Language switch could not be inserted: ' + page);
   if (cyr.test(en)) throw new Error('Untranslated Cyrillic content in English page: ' + page + ' (' + en.match(cyr)?.[0] + ')');
