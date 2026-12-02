@@ -1,7 +1,7 @@
 {
   "(или ↓ + Space).": "(or ↓ + Space).",
-  ", а кнопкой": ", and the button",
-  ", а по": ", and by",
+  ", а кнопкой": " and with",
+  ", а по": "; press",
   ", чтобы сбить темп охраны.": ", to slow down the guards.",
   ". На самой арене сначала сбейте вращающиеся орбитальные пилоны: без них сразу открывается короткое окно повышенного урона.": ". In the arena, shoot down the rotating orbital pylons first. Destroying them briefly exposes the boss to increased damage.",
   "01 · Гавань": "01 · Harbor",
@@ -582,7 +582,7 @@
   "Навесной бросок": "Arcing grenade throw",
   "Навесом закидывает гранаты из-за укрытий. После гибели может уронить чеку под ноги.": "Lobs grenades from behind cover. May drop a live grenade at his feet when defeated.",
   "Навстречу игроку периодически выкатывается минная тележка. Если разнести её до столкновения, взрыв перегреет котёл и на несколько секунд откроет топку для повышенного урона.": "An explosive mine cart periodically rolls toward you. Destroy it before impact to overheat the boiler and expose the firebox to increased damage for a few seconds.",
-  "Навык быстро переключать терминалы по": "Use the terminals quickly with",
+  "Навык быстро переключать терминалы по": "Learning to hack terminals with",
   "Начать игру": "Start game",
   "Начать игру ↗": "Start game ↗",
   "Начинает миссию с пулемётом, пятью гранатами и мощным взрывом": "Starts with a machine gun, five grenades, and a wider blast radius",
@@ -1159,12 +1159,12 @@
   "ещё на подходе к залу — это ослабит защиту Ядра, а на арене останется сбить орбитальные пилоны. Тот же принцип с": "before reaching the hall to weaken the Core's shield. In the arena, destroy the orbital pylons. The same principle applies to",
   "и": "and",
   "и падайте на пол.": "and drop to the floor.",
-  "или накрыть пилоны под": "or hit the pylons with",
+  "или накрыть пилоны под": "or groups of pylons beneath",
   "на платформе — стрельба вниз.": "on a platform to fire downward.",
-  "отцепиться в нужный момент.": "to release the zipline when needed.",
+  "отцепиться в нужный момент.": "to let go at the right moment.",
   "потом пригодится в 5 и 6 эпизодах.": "will be useful in missions five and six.",
   "пригодится и дальше — в «Бастионе «Север»» и в финале защита устроена так же.": "will also help at Northern Bastion and in the finale, where bosses use similar defenses.",
-  "спрыгивает в нужной точке.": "releases the zipline at the right moment.",
+  "спрыгивает в нужной точке.": "to release the zipline when needed.",
   "старайтесь сразу забирать пулемёт или лазер из ящиков. Без хорошего ствола даже самый быстрый перекат затянет схватку с боссом.": "look for a machine gun or laser in supply crates. Without a stronger weapon, even a fast roll won't make the boss fight short.",
-  "тактике боссов": "boss tactics"
+  "тактике боссов": "boss tactics guide"
 }

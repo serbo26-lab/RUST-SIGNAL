@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const origin = 'http://127.0.0.1:4199/';
@@ -181,6 +181,39 @@ try {
   assert(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'English mobile page overflow');
   assert(await mobile.locator('[data-rs-language="ru"]').isVisible(), 'Language switch missing on mobile');
   console.log('PASS: English site, game menu, HUD, language switching, confirmation and mobile layout');
+
+  // Inspect rendered text and responsive width of every published editorial page.
+  async function collectPages(dir, prefix = '') {
+    const paths = [];
+    for (const entry of await readdir(dir, {withFileTypes: true})) {
+      if (entry.isDirectory()) paths.push(...await collectPages(new URL(entry.name + '/', dir), prefix + entry.name + '/'));
+      else if (entry.name === 'index.html') paths.push(prefix);
+    }
+    return paths;
+  }
+  const published = await collectPages(new URL('../dist/', import.meta.url));
+  assert.equal(published.length, 100, 'Unexpected number of published localized pages');
+  const audit = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+  audit.on('pageerror', e => errors.push(String(e.stack || e)));
+  await audit.route('**/api/leaderboard?*', route => route.fulfill({json: {entries: []}}));
+  const failures = [];
+  for (const route of published.filter(r => !/^(?:en\/)?play\/$/.test(r))) {
+    const response = await audit.goto(origin + route, {waitUntil:'domcontentloaded'});
+    assert.equal(response?.status(), 200, route);
+    const state = await audit.evaluate(() => ({
+      locale: document.documentElement.lang,
+      title: document.title,
+      body: document.body.innerText,
+      overflow: document.documentElement.scrollWidth > innerWidth + 1,
+    }));
+    const locale = route.startsWith('en/') ? 'en' : 'ru';
+    if (state.locale !== locale || !state.title.trim() || !state.body.trim() ||
+        (locale === 'en' && /[А-Яа-яЁё]/.test(state.body)) ||
+        /__RS\d+__/.test(state.body) || state.overflow) failures.push({route, locale:state.locale, overflow:state.overflow});
+  }
+  await audit.close();
+  assert.equal(failures.length, 0, 'Rendered editorial pages: ' + JSON.stringify(failures));
+  console.log('PASS: all 98 informational pages rendered in mobile Chromium; 2 playable routes tested above');
 
   assert.equal(errors.length, 0, 'Production site errors: ' + errors.join('\n'));
   console.log('PASS: production dist/play/index.html, assets, real desktop+mobile Chromium and game start');
