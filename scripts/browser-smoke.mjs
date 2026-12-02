@@ -506,6 +506,8 @@ try {
 
   const stage = await page.evaluate(() => {
     const s = window.__RS_GAME__.scene.getScene('Train');
+    // As in the other mission mechanic tests, exclude random damage during screenshot capture.
+    s.player.invulnUntil = Infinity;
     return {
       hero: !!s.player?.active,
       wagonArt: s.textures.exists('tr_wagon'),
@@ -533,7 +535,10 @@ try {
   const trainAction = await page.evaluate(() => {
     const s = window.__RS_GAME__.scene.getScene('Train');
     s.player.invulnUntil = Number.POSITIVE_INFINITY;
-    s.player.setPosition(3620, 430);
+    const breakerRemote = s.activateBreaker();
+    const beforeBreaker = { dead: s.player.dead, finished: s.finished, activated: s.breakerActivated };
+    s.player.body.reset(s.breaker.x, s.breaker.y);
+    s.player.setPosition(s.breaker.x, s.breaker.y);
     const breakerWorked = s.activateBreaker();
     const breakerRepeat = s.activateBreaker();
     s.helicopterRaid();
@@ -554,14 +559,14 @@ try {
     const art2 = boss.texture.key;
     boss.takeDamage(boss.hpMax);
     return {
-      boss: true, fixedCamera, breakerWorked, breakerRepeat,
+      boss: true, fixedCamera, breakerRemote, beforeBreaker, breakerWorked, breakerRepeat,
       helicopterEvents: s.helicopterEvents,
       bridgeEvents: s.bridgeEvents,
       phase1, phase2, art2,
       defeated: !boss.alive, art3: boss.texture.key,
     };
   });
-  assert(trainAction.boss && trainAction.fixedCamera && trainAction.breakerWorked && !trainAction.breakerRepeat
+  assert(trainAction.boss && trainAction.fixedCamera && !trainAction.breakerRemote && !trainAction.beforeBreaker.dead && !trainAction.beforeBreaker.finished && !trainAction.beforeBreaker.activated && trainAction.breakerWorked && !trainAction.breakerRepeat
     && trainAction.helicopterEvents === 1 && trainAction.bridgeEvents === 1
     && trainAction.phase1 === 1 && trainAction.phase2 === 2
     && trainAction.art2 === 'tr_engine2' && trainAction.art3 === 'tr_engine3'
