@@ -77,3 +77,7 @@
 .lb-scope select:focus-visible{outline:2px solid #ffd587;outline-offset:2px}
 .lb-scope p{flex:1 1 100%;margin:0;color:#9cb7c9;font-size:11px;line-height:1.45}
 @media(max-width:530px){.lb-scope{padding:8px}.lb-scope select{flex:1 1 65%;width:100%}}
+
+/* Language switch retains a full keyboard/touch target in the responsive header. */
+.rs-language-switch{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:4px 9px;border:1px solid var(--border);color:var(--gold);font:800 .85rem ui-monospace,monospace;text-decoration:none}.rs-language-switch:hover{border-color:var(--gold)}
+@media(max-width:1120px){.top-inner{gap:10px}.top nav{gap:12px}}\n

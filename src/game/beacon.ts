@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { beginOnlineRun } from './online-leaderboard';
 import {
@@ -157,26 +158,26 @@ export class BeaconScene extends Phaser.Scene {
     // Multi-tier Signal Spire vertical traversal chambers
     this.traversal = new StageTraversal(this, 'beacon');
     this.traversal.addJumpPad(554, GROUND_Y + 35, -885);
-    this.traversal.addOneWayDeck(600, GROUND_Y - 134, 340, 'ЯРУС ЯКОРЯ');
+    this.traversal.addOneWayDeck(600, GROUND_Y - 134, 340, tr("ЯРУС ЯКОРЯ"));
     this.traversal.addBonusCache(740, GROUND_Y - 134, 'mg');
     this.traversal.addZipLine(935, GROUND_Y - 134, 1235, GROUND_Y - 100);
 
     this.traversal.addJumpPad(1315, GROUND_Y + 35, -875);
-    this.traversal.addOneWayDeck(1305, GROUND_Y - 128, 300, 'КАМЕРА РЕЗОНАНСА');
+    this.traversal.addOneWayDeck(1305, GROUND_Y - 128, 300, tr("КАМЕРА РЕЗОНАНСА"));
     this.traversal.addBonusCache(1505, GROUND_Y - 128, 'intel');
 
     this.traversal.addMovingLift(2460, GROUND_Y - 14, 2460, GROUND_Y - 128, 92, 3000);
-    this.traversal.addOneWayDeck(2525, GROUND_Y - 128, 380, 'МОСТИК «АЛЬФА»');
+    this.traversal.addOneWayDeck(2525, GROUND_Y - 128, 380, tr("МОСТИК «АЛЬФА»"));
     this.traversal.addBonusCache(2640, GROUND_Y - 128, 'laser');
     this.traversal.addHangingCargo(2840, GROUND_Y - 128, 58);
 
     this.traversal.addJumpPad(3396, GROUND_Y + 35, -890);
-    this.traversal.addOneWayDeck(3460, GROUND_Y - 136, 360, 'НЕФ ШПИЛЯ');
+    this.traversal.addOneWayDeck(3460, GROUND_Y - 136, 360, tr("НЕФ ШПИЛЯ"));
     this.traversal.addBonusCache(3640, GROUND_Y - 136, 'mg');
     this.traversal.addZipLine(3815, GROUND_Y - 136, 4065, GROUND_Y - 102);
 
     this.traversal.addJumpPad(4215, GROUND_Y + 35, -875);
-    this.traversal.addOneWayDeck(4120, GROUND_Y - 128, 330, 'ПРЕДДВЕРИЕ ЯДРА');
+    this.traversal.addOneWayDeck(4120, GROUND_Y - 128, 330, tr("ПРЕДДВЕРИЕ ЯДРА"));
     this.traversal.addBonusCache(4320, GROUND_Y - 128, 'life');
 
     this.traversal.bindActor(this.player);
@@ -281,7 +282,7 @@ export class BeaconScene extends Phaser.Scene {
       node.setDepth(24);
       (node.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setImmovable(true);
       (node as any).hacked = false;
-      const prompt = this.add.text(clearX, ay - 78, '[E] ОТКЛ. УЗЕЛ «АЛЬФЫ»', {
+      const prompt = this.add.text(clearX, ay - 78, tr("[E] ОТКЛ. УЗЕЛ «АЛЬФЫ»"), {
         fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold',
         color: '#9cf6ff', backgroundColor: '#091220dd', padding: { x: 5, y: 2 },
       }).setOrigin(0.5).setDepth(75).setVisible(false);
@@ -304,10 +305,10 @@ export class BeaconScene extends Phaser.Scene {
         SFX.play('pickup', 0.9);
         this.fx.signalGlitch?.(r.x, r.y);
         const pts = addScaledScore(this, 500);
-        scorePopup(this, r.x, r.y - 34, `+${pts} УЗЕЛ ОТКЛЮЧЁН (${this.anchorsDisabled}/3)`, '#8ef6ff');
+        scorePopup(this, r.x, r.y - 34, tr("+__RS0__ УЗЕЛ ОТКЛЮЧЁН (__RS1__/3)", pts, this.anchorsDisabled), '#8ef6ff');
         if (this.anchorsDisabled === 1) this.radio.say('ep6_anchor');
         if (this.anchorsDisabled === 2) {
-          this.hud.toast('ДВА УЗЛА СНЯТЫ — КУПОЛ «АЛЬФЫ-13» ДРОЖИТ!', 3100);
+          this.hud.toast(tr("ДВА УЗЛА СНЯТЫ — КУПОЛ «АЛЬФЫ-13» ДРОЖИТ!"), 3100);
         }
         return true;
       }
@@ -368,13 +369,13 @@ export class BeaconScene extends Phaser.Scene {
 
   private initBeats() {
     const once = (x: number, action: () => void) => this.beats.push({ x, action, fired: false });
-    once(110, () => this.hud.toast('Вейс: вырубай узлы питания [E] по пути, иначе до ядра не достать.', 3200));
+    once(110, () => this.hud.toast(tr("Вейс: вырубай узлы питания [E] по пути, иначе до ядра не достать."), 3200));
     once(320, () => { this.spawnWave(560, ['sentinel', 'rifle']); });
-    once(880, () => { this.hud.banner('НИЖНИЙ ЯРУС «МАЯКА-13»'); this.spawnWave(1090, ['gren', 'sentinel', 'spider']); });
+    once(880, () => { this.hud.banner(tr("НИЖНИЙ ЯРУС «МАЯКА-13»")); this.spawnWave(1090, ['gren', 'sentinel', 'spider']); });
     once(1620, () => { this.spawnWave(1870, ['sentinel', 'heavy', 'drone']); });
     once(2380, () => { this.spawnWave(2640, ['sentinel', 'spider', 'gren']); });
-    once(3060, () => { this.hud.banner('ЗАЛ РЕЗОНАНСА'); this.spawnWave(3310, ['heavy', 'sentinel', 'drone']); });
-    once(3780, () => { this.spawnWave(4040, ['officer', 'sentinel', 'gren']); this.traversal.spawnDropIn('sentinel', 3990, '▼ ОХРАНА ЯДРА'); });
+    once(3060, () => { this.hud.banner(tr("ЗАЛ РЕЗОНАНСА")); this.spawnWave(3310, ['heavy', 'sentinel', 'drone']); });
+    once(3780, () => { this.spawnWave(4040, ['officer', 'sentinel', 'gren']); this.traversal.spawnDropIn('sentinel', 3990, tr("▼ ОХРАНА ЯДРА")); });
     once(4460, () => { this.spawnWave(4660, ['sentinel', 'heavy']); });
     once(5020, () => this.enterSourceArena());
   }
@@ -382,7 +383,7 @@ export class BeaconScene extends Phaser.Scene {
   enterSourceArena() {
     if (this.bossEntered) return;
     this.bossEntered = true;
-    this.hud.banner('ПРА-ПЕРЕДАТЧИК «АЛЬФА-13»');
+    this.hud.banner(tr("ПРА-ПЕРЕДАТЧИК «АЛЬФА-13»"));
     MUSIC.play('boss');
     this.radio.say('ep6_boss');
     this.boss = new SourceBoss(this, Math.min(WORLD_W - 285, this.player.x + 425));
@@ -441,8 +442,8 @@ export class BeaconScene extends Phaser.Scene {
     this.registry.set('campaignComplete', true);
     const br = finalizeEpisodeVictory(this, 6, Math.max(1, Math.round(this.activeMs / 1000)));
     this.radio.say('campaign_finale');
-    this.hud.banner('МАЯК-13 ОБЕСТОЧЕН — ЭФИР ОЧИЩЕН!');
-    this.hud.toast(`ФИНАЛЬНЫЙ БОНУС: +${br.clearBonus + br.livesBonus + br.timeBonus} (×${br.multiplier})`, 3000);
+    this.hud.banner(tr("МАЯК-13 ОБЕСТОЧЕН — ЭФИР ОЧИЩЕН!"));
+    this.hud.toast(tr("ФИНАЛЬНЫЙ БОНУС: +__RS0__ (×__RS1__)", br.clearBonus + br.livesBonus + br.timeBonus, br.multiplier), 3000);
     this.time.delayedCall(3300, () => {
       if (!this.sys.isActive()) return;
       this.scene.start('Results');
@@ -503,10 +504,10 @@ export class BeaconScene extends Phaser.Scene {
     this.paused = !this.paused;
     if (this.paused) {
       this.physics.pause();
-      this.hud.toast('ПАУЗА', 999999);
+      this.hud.toast(tr("ПАУЗА"), 999999);
     } else {
       this.physics.resume();
-      this.hud.toast('ПОЕХАЛИ!', 900);
+      this.hud.toast(tr("ПОЕХАЛИ!"), 900);
     }
   }
 }

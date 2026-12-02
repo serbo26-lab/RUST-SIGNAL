@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { addScaledScore, run, scorePopup, WeaponId } from './core';
 import { SFX } from './audio';
@@ -7,9 +8,9 @@ export type PickupKind = 'mg' | 'shotgun' | 'laser' | 'life' | 'intel';
 export type PickupDecision = 'ignore' | 'prompt' | 'auto' | 'equip';
 
 export const WEAPON_LABELS: Record<'mg' | 'shotgun' | 'laser', string> = {
-  mg: 'ПУЛЕМЁТ',
-  shotgun: 'ДРОБОВИК',
-  laser: 'ЛАЗЕР',
+  mg: tr("ПУЛЕМЁТ"),
+  shotgun: tr("ДРОБОВИК"),
+  laser: tr("ЛАЗЕР"),
 };
 
 /**
@@ -96,7 +97,7 @@ export class PickupManager {
     });
 
     const prompt = (kind === 'mg' || kind === 'shotgun' || kind === 'laser')
-      ? S.add.text(x, surfaceY - 46, `[E] ВЗЯТЬ ${WEAPON_LABELS[kind]}`, {
+      ? S.add.text(x, surfaceY - 46, tr("[E] ВЗЯТЬ __RS0__", WEAPON_LABELS[kind]), {
           fontFamily: 'monospace',
           fontSize: '11px',
           fontStyle: 'bold',
@@ -180,7 +181,7 @@ export class PickupManager {
 
     if (entry.kind === 'life') {
       run.lives = Math.min(5, run.lives + 1);
-      S.hud?.toast?.(entry.bonusTag ? 'ТРОФЕЙ НА ВЫСОТЕ: +1 ЖИЗНЬ' : '+1 ЖИЗНЬ');
+      S.hud?.toast?.(entry.bonusTag ? tr("ТРОФЕЙ НА ВЫСОТЕ: +1 ЖИЗНЬ") : tr("+1 ЖИЗНЬ"));
       const pts = addScaledScore(S, entry.bonusTag ? 250 : 200);
       scorePopup(S, x, y - 16, `+${pts}`);
       return;
@@ -189,7 +190,7 @@ export class PickupManager {
     if (entry.kind === 'intel') {
       run.intel = (run.intel ?? 0) + 1;
       const pts = addScaledScore(S, 600);
-      S.hud?.toast?.(`СЕКРЕТНЫЙ КОНТЕЙНЕР (+${pts})`);
+      S.hud?.toast?.(tr("СЕКРЕТНЫЙ КОНТЕЙНЕР (+__RS0__)", pts));
       scorePopup(S, x, y - 16, `+${pts}`);
       return;
     }
@@ -198,7 +199,7 @@ export class PickupManager {
     hero.giveWeapon?.(entry.kind);
     const pts = addScaledScore(S, entry.bonusTag ? 250 : 300);
     if (wasSame) {
-      S.hud?.toast?.(`${WEAPON_LABELS[entry.kind]}: БОЕЗАПАС ПОПОЛНЕН`);
+      S.hud?.toast?.(tr("__RS0__: БОЕЗАПАС ПОПОЛНЕН", WEAPON_LABELS[entry.kind]));
     }
     scorePopup(S, x, y - 16, `+${pts}`);
   }

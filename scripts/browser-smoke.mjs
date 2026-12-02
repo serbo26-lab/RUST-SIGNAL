@@ -9,7 +9,8 @@ import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const port = 5188;
-const url = `http://127.0.0.1:${port}/play/?renderer=canvas`;
+const english = process.env.RS_TEST_LANG === 'en';
+const url = `http://127.0.0.1:${port}${english ? '/en' : ''}/play/?renderer=canvas`;
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   detached: true, // CI-only ephemeral HTTP server for compiled dist/
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -59,10 +60,10 @@ try {
     return {
       selected: s.selectedEpisode,
       chapters: s.children.list.filter(o => o.type === 'Text' && /^0[1-6]\s/.test(o.text ?? '')).length,
-      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith('МИССИЯ:'))?.text,
+      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith(document.documentElement.lang === 'en' ? 'MISSION:' : 'МИССИЯ:'))?.text,
     };
   });
-  assert(chapterMenu.selected === 1 && chapterMenu.chapters === 6 && chapterMenu.heading?.includes('ГАВАНЬ'),
+  assert(chapterMenu.selected === 1 && chapterMenu.chapters === 6 && chapterMenu.heading?.includes(english ? 'HARBOR' : 'ГАВАНЬ'),
     'Mission selector/locking broken: ' + JSON.stringify(chapterMenu));
   console.log('MENU_PREVIEW_START' + (await page.screenshot({ type: 'jpeg', quality: 39 })).toString('base64') + 'MENU_PREVIEW_END');
   await page.keyboard.press('Enter');
@@ -478,11 +479,11 @@ try {
     const game = window.__RS_GAME__, b = game.registry.get('scoreBreakdown');
     const results = game.scene.getScene('Results');
     const scoreText = results.children.list.find(o => o.type === 'Text'
-      && typeof o.text === 'string' && o.text.startsWith('ИТОГО ОЧКОВ:'))?.text;
+      && typeof o.text === 'string' && o.text.startsWith(document.documentElement.lang === 'en' ? 'TOTAL SCORE:' : 'ИТОГО ОЧКОВ:'))?.text;
     return { expected: b?.totalScore, scoreText };
   });
   assert(rankingSnapshot.expected != null
-    && rankingSnapshot.scoreText === 'ИТОГО ОЧКОВ: ' + rankingSnapshot.expected,
+    && rankingSnapshot.scoreText === (english ? 'TOTAL SCORE: ' : 'ИТОГО ОЧКОВ: ') + rankingSnapshot.expected,
     'Result screen used mutable cinematic score: ' + JSON.stringify(rankingSnapshot));
   const didWin = await page.evaluate(() => !window.__RS_GAME__.registry.get('gameover'));
   assert(didWin, 'Boss defeated but the result was a game over');
@@ -607,7 +608,7 @@ try {
     const alreadyDead = s.damagePod(nodes[0], 10);
     for (const pod of nodes.slice(1)) s.damagePod(pod, 9);
     s.sporeStorm(); s.warnSpore(3510, 950, 76); s.rootAmbush();
-    const sporeWarning = s.children.list.some(o => o.text === '▼ СПОРЫ!');
+    const sporeWarning = s.children.list.some(o => o.text === (document.documentElement.lang === 'en' ? '▼ SPORES!' : '▼ СПОРЫ!'));
     s.weapons.enemyBullets.clear(true, true); s.enemies.clear(true, true);
     s.player.body.reset(5450, 420); s.player.setPosition(5450, 420);
     s.enterHeartArena();
@@ -693,7 +694,7 @@ try {
     const opened=!s.gateBody.enable;
     s.securityLockdown();
     s.warnLaser(3650,900);
-    const warning=s.children.list.some(o=>o.text==='▼ ЛАЗЕР');
+    const warning=s.children.list.some(o=>o.text === (document.documentElement.lang === 'en' ? '▼ LASER' : '▼ ЛАЗЕР'));
     s.weapons.enemyBullets.clear(true,true);s.enemies.clear(true,true);
     s.player.body.reset(5450,430);s.player.setPosition(5450,430);
     s.enterCoreArena();
@@ -782,10 +783,10 @@ try {
     const s = window.__RS_GAME__.scene.getScene('Menu');
     return {
       selected: s.selectedEpisode,
-      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith('МИССИЯ:'))?.text ?? '',
+      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith(document.documentElement.lang === 'en' ? 'MISSION:' : 'МИССИЯ:'))?.text ?? '',
     };
   });
-  assert(ep5Menu.selected === 5 && ep5Menu.heading.includes('БАСТИОН'),
+  assert(ep5Menu.selected === 5 && ep5Menu.heading.includes(english ? 'BASTION' : 'БАСТИОН'),
     'Episode 5 selection failed: ' + JSON.stringify(ep5Menu));
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Bastion'), null, { timeout: 25000 });
@@ -974,7 +975,7 @@ try {
     return {
       episode: s.registry.get('scoreBreakdown')?.episode,
       campaignComplete: s.registry.get('campaignComplete'),
-      hasFinaleBanner: texts.some((t) => t.includes('КАМПАНИЯ ЗАВЕРШЕНА')),
+      hasFinaleBanner: texts.some((t) => t.includes(document.documentElement.lang === 'en' ? 'CAMPAIGN COMPLETED' : 'КАМПАНИЯ ЗАВЕРШЕНА')),
     };
   });
   assert.equal(finaleResults.episode, 6, 'Episode 6 finale breakdown mismatch');

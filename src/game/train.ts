@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { beginOnlineRun } from './online-leaderboard';
 import {
@@ -154,23 +155,23 @@ export class TrainScene extends Phaser.Scene {
     // Multi-tier Train overhead radar catwalks, steam vents, pantograph lifts & contact ziplines
     this.traversal = new StageTraversal(this, 'train');
     this.traversal.addJumpPad(590, GROUND_Y + 35, -850);
-    this.traversal.addOneWayDeck(560, GROUND_Y - 115, 360, 'РАДАРНЫЙ МОСТИК');
+    this.traversal.addOneWayDeck(560, GROUND_Y - 115, 360, tr("РАДАРНЫЙ МОСТИК"));
     this.traversal.addBonusCache(720, GROUND_Y - 115, 'mg');
     this.traversal.addOneWayDeck(1080, GROUND_Y - 92, 190);
     this.traversal.addZipLine(1250, GROUND_Y - 92, 1535, GROUND_Y - 76);
 
-    this.traversal.addOneWayDeck(1740, GROUND_Y - 62, 230, 'ПАНТОГРАФ');
-    this.traversal.addOneWayDeck(2010, GROUND_Y - 122, 300, 'ВЕРХНЯЯ СВЯЗЬ');
+    this.traversal.addOneWayDeck(1740, GROUND_Y - 62, 230, tr("ПАНТОГРАФ"));
+    this.traversal.addOneWayDeck(2010, GROUND_Y - 122, 300, tr("ВЕРХНЯЯ СВЯЗЬ"));
     this.traversal.addHangingCargo(2170, GROUND_Y - 122, 58);
     this.traversal.addBonusCache(2120, GROUND_Y - 122, 'intel');
     this.traversal.addMovingLift(2362, GROUND_Y - 112, 2610, GROUND_Y - 112, 92, 3200);
 
     this.traversal.addJumpPad(3160, GROUND_Y + 35, -855);
-    this.traversal.addOneWayDeck(3120, GROUND_Y - 118, 360, 'СИГНАЛЬНАЯ АРКА');
+    this.traversal.addOneWayDeck(3120, GROUND_Y - 118, 360, tr("СИГНАЛЬНАЯ АРКА"));
     this.traversal.addBonusCache(3300, GROUND_Y - 118, 'laser');
     this.traversal.addZipLine(3480, GROUND_Y - 118, 3790, GROUND_Y - 68);
     this.traversal.addJumpPad(4380, GROUND_Y + 35, -845);
-    this.traversal.addOneWayDeck(4420, GROUND_Y - 102, 290, 'ПОСТ ОХРАНЫ');
+    this.traversal.addOneWayDeck(4420, GROUND_Y - 102, 290, tr("ПОСТ ОХРАНЫ"));
     this.traversal.addHangingCargo(4560, GROUND_Y - 102, 56);
 
     this.traversal.bindActor(this.player);
@@ -228,8 +229,8 @@ export class TrainScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('rs:touch-pause', this.onTouchPause));
     this.events.on('rs:train-boss-dead', this.onVictory, this);
     MUSIC.play('level');
-    this.hud.banner('ЭПИЗОД 2: БРОНЕПОЕЗД №7');
-    this.hud.toast('Перепрыгивай разрывы между вагонами. Ищи щиток турелей!', 3700);
+    this.hud.banner(tr("ЭПИЗОД 2: БРОНЕПОЕЗД №7"));
+    this.hud.toast(tr("Перепрыгивай разрывы между вагонами. Ищи щиток турелей!"), 3700);
   }
 
   private decorateStage() {
@@ -245,7 +246,7 @@ export class TrainScene extends Phaser.Scene {
     }
     // Pursuit telegraph signs that make the two jumps legible.
     for (const x of [1270, 2695]) {
-      const sign = this.add.text(x, GROUND_Y - 76, '⚠ РАЗРЫВ ВАГОНОВ', {
+      const sign = this.add.text(x, GROUND_Y - 76, tr("⚠ РАЗРЫВ ВАГОНОВ"), {
         fontFamily: 'monospace', fontSize: '12px', color: '#ffd090',
         stroke: '#171923', strokeThickness: 4,
       }).setDepth(85);
@@ -302,7 +303,7 @@ export class TrainScene extends Phaser.Scene {
       .setDepth(25).setBlendMode(Phaser.BlendModes.ADD);
     this.breaker.setData('aura', aura);
     this.tweens.add({ targets: aura, alpha: 0.45, scale: 1.25, yoyo: true, repeat: -1, duration: 520 });
-    this.add.text(x, GROUND_Y - 76, '[E] ОТКЛЮЧИТЬ ПИТАНИЕ', {
+    this.add.text(x, GROUND_Y - 76, tr("[E] ОТКЛЮЧИТЬ ПИТАНИЕ"), {
       fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#ffcf89',
       stroke: '#10151d', strokeThickness: 3,
     }).setOrigin(.5).setDepth(70);
@@ -324,23 +325,23 @@ export class TrainScene extends Phaser.Scene {
     if (aura?.active) aura.setFillStyle(0x52f2c8, 0.16);
     this.breaker.setData('active', false);
     this.fx.signalGlitch(this.breaker.x, this.breaker.y);
-    this.hud.banner('ЗАЩИТА ПОЕЗДА СНЯТА');
+    this.hud.banner(tr("ЗАЩИТА ПОЕЗДА СНЯТА"));
     addScaledScore(this, 750);
-    this.hud.toast('Турели замолкли. Путь к локомотиву свободен!', 3000);
+    this.hud.toast(tr("Турели замолкли. Путь к локомотиву свободен!"), 3000);
     return true;
   }
 
   private initBeats() {
     const once = (x: number, action: () => void) => this.beats.push({ x, action, fired: false });
-    once(90, () => this.hud.toast('Боцман: состав уже в тревоге, эти ребята нас ждали!', 3000));
+    once(90, () => this.hud.toast(tr("Боцман: состав уже в тревоге, эти ребята нас ждали!"), 3000));
     once(320, () => { this.spawnWave(500, ['rifle', 'rifle']); this.spawnEnemyAt('rifle', 780, GROUND_Y - 165); });
     once(860, () => { this.spawnWave(1110, ['gren', 'rifle']); this.spawnEnemyAt('rifle', 1150, GROUND_Y - 145); this.props.barrel(1190); });
-    once(1520, () => { this.hud.banner('БОЙ НА КРЫШАХ'); this.spawnWave(1690, ['rifle', 'heavy']); this.spawnEnemyAt('gren', 2140, GROUND_Y - 170); });
-    once(1860, () => { this.helicopterRaid(); this.traversal.spawnDropIn('rifle', 2180, '▼ ДЕСАНТ С ВЕРТОЛЁТА'); });
+    once(1520, () => { this.hud.banner(tr("БОЙ НА КРЫШАХ")); this.spawnWave(1690, ['rifle', 'heavy']); this.spawnEnemyAt('gren', 2140, GROUND_Y - 170); });
+    once(1860, () => { this.helicopterRaid(); this.traversal.spawnDropIn('rifle', 2180, tr("▼ ДЕСАНТ С ВЕРТОЛЁТА")); });
     once(2240, () => { this.spawnWave(2470, ['rifle', 'gren']); this.props.crate(2600); });
-    once(3030, () => { this.hud.toast('Впереди щиток питания турелей!', 3000); this.spawnWave(3260, ['heavy', 'rifle']); this.spawnEnemyAt('rifle', 3320, GROUND_Y - 165); });
+    once(3030, () => { this.hud.toast(tr("Впереди щиток питания турелей!"), 3000); this.spawnWave(3260, ['heavy', 'rifle']); this.spawnEnemyAt('rifle', 3320, GROUND_Y - 165); });
     once(3300, () => this.bridgeVolley());
-    once(3650, () => { this.spawnWave(3860, ['rifle', 'officer']); this.hud.toast('Выруби щиток клавишей [E], чтобы заткнуть пушки.'); });
+    once(3650, () => { this.spawnWave(3860, ['rifle', 'officer']); this.hud.toast(tr("Выруби щиток клавишей [E], чтобы заткнуть пушки.")); });
     once(4140, () => { this.spawnEnemyAt('drone', 4370); this.spawnWave(4470, ['rifle', 'gren']); this.spawnEnemyAt('rifle', 4560, GROUND_Y - 150); this.traversal.spawnDropIn('gren', 4620); });
     once(4590, () => this.tunnelBlackout());
     once(4890, () => this.spawnWave(5130, ['heavy', 'rifle']));
@@ -349,7 +350,7 @@ export class TrainScene extends Phaser.Scene {
 
   private helicopterRaid() {
     this.helicopterEvents++;
-    this.hud.banner('ВЕРТОЛЁТ НА ХВОСТЕ!');
+    this.hud.banner(tr("ВЕРТОЛЁТ НА ХВОСТЕ!"));
     const x = this.player.x + 340;
     const hasHeli = this.textures.exists('veh_heli');
     const heli = hasHeli
@@ -375,7 +376,7 @@ export class TrainScene extends Phaser.Scene {
 
   private bridgeVolley() {
     this.bridgeEvents++;
-    this.hud.banner('ПУШКИ МОСТА! УХОДИ С ЛИНИИ ОГНЯ');
+    this.hud.banner(tr("ПУШКИ МОСТА! УХОДИ С ЛИНИИ ОГНЯ"));
     for (let i = 0; i < 4; i++) this.time.delayedCall(i * 950, () => {
       if (!this.sys.isActive() || this.finished || this.breakerActivated) return;
       const x = Phaser.Math.Clamp(this.player.x + (i % 2 ? -55 : 70), 3200, 4040);
@@ -390,20 +391,20 @@ export class TrainScene extends Phaser.Scene {
   }
 
   private tunnelBlackout() {
-    this.hud.banner('ТОННЕЛЬ: СВЯЗЬ ПРОПАЛА');
+    this.hud.banner(tr("ТОННЕЛЬ: СВЯЗЬ ПРОПАЛА"));
     const dim = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x071221, 0.75)
       .setScrollFactor(0).setOrigin(0).setDepth(150);
     const lamp = this.add.circle(VIEW_W / 2, 270, 112, 0xffd5a1, 0.14)
       .setScrollFactor(0).setDepth(152);
     this.tweens.add({ targets: [dim, lamp], alpha: 0, delay: 2200, duration: 900,
       onComplete: () => { dim.destroy(); lamp.destroy(); } });
-    this.hud.toast('Вышли из темноты. Дальше только локомотив.', 2600);
+    this.hud.toast(tr("Вышли из темноты. Дальше только локомотив."), 2600);
   }
 
   enterEngineArena() {
     if (this.bossEntered) return;
     this.bossEntered = true;
-    this.hud.banner('БРОНЕПОЕЗД №7: ЛОКОМОТИВ');
+    this.hud.banner(tr("БРОНЕПОЕЗД №7: ЛОКОМОТИВ"));
     MUSIC.play('boss');
     this.boss = new TrainBoss(this, Math.min(WORLD_W - 340, this.player.x + 430));
     lockBossArena(this, this.player, this.boss);
@@ -465,8 +466,8 @@ export class TrainScene extends Phaser.Scene {
     unlockEpisode3();
     MUSIC.stop();
     const br = finalizeEpisodeVictory(this, 2, Math.max(1, Math.round(this.activeMs / 1000)));
-    this.hud.banner('ЭПИЗОД 2 ПРОЙДЕН!');
-    this.hud.toast(`БОНУС ГЛАВЫ: +${br.clearBonus + br.livesBonus + br.timeBonus} (×${br.multiplier})`, 2600);
+    this.hud.banner(tr("ЭПИЗОД 2 ПРОЙДЕН!"));
+    this.hud.toast(tr("БОНУС ГЛАВЫ: +__RS0__ (×__RS1__)", br.clearBonus + br.livesBonus + br.timeBonus, br.multiplier), 2600);
     this.time.delayedCall(2800, () => {
       if (!this.sys.isActive()) return;
       this.scene.start('Results');
@@ -517,10 +518,10 @@ export class TrainScene extends Phaser.Scene {
     this.paused = !this.paused;
     if (this.paused) {
       this.physics.pause();
-      this.hud.toast('ПАУЗА', 999999);
+      this.hud.toast(tr("ПАУЗА"), 999999);
     } else {
       this.physics.resume();
-      this.hud.toast('ПОЕХАЛИ!', 900);
+      this.hud.toast(tr("ПОЕХАЛИ!"), 900);
     }
   }
 }

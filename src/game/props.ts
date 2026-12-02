@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { SFX } from './audio';
 import { GROUND_Y, WORLD_W, shake, scorePopup, addScaledScore, rand, diff } from './core';
@@ -319,7 +320,7 @@ export class PropsSystem {
       (S.enemies?.children.entries as unknown as Array<{ x: number; active: boolean; takeDamage?: (d: number) => void }> || []).forEach((e) => {
         if (Math.abs(e.x - p.x) < 70 && e.active) e.takeDamage?.(99);
       });
-      const towerPts = addScaledScore(S, 300); scorePopup(S, p.x, p.y - 40, `+${towerPts} ОБВАЛ!`);
+      const towerPts = addScaledScore(S, 300); scorePopup(S, p.x, p.y - 40, tr("+__RS0__ ОБВАЛ!", towerPts));
       S.time.delayedCall(900, () => { if (p.active) p.destroy(); });
       return;
     }
@@ -429,7 +430,7 @@ export class Turret extends Phaser.Physics.Arcade.Sprite {
       S?.fx?.debris?.(tx, ty - 4, 12, [0x707d8e, 0xd87a4a, 0xffd268]);
       if (S) {
         const pts = addScaledScore(S, 250);
-        scorePopup(S, tx, ty - 28, `+${pts} ТУРЕЛЬ!`);
+        scorePopup(S, tx, ty - 28, tr("+__RS0__ ТУРЕЛЬ!", pts));
       }
     }
   }
@@ -534,7 +535,7 @@ export class Machine extends Phaser.Physics.Arcade.Sprite {
     this.hpFill?.setVisible(false);
     (this.scene as any).fx?.bigBoom?.(this.x, this.y, 1.2);
     (this.scene as any).fx?.debris?.(this.x, this.y, 14, [0x8f8a70, 0x647c79, 0xe5b66c]);
-    (this.scene as any).hud?.toast?.('Броневик подбит — забирай по [E]!');
+    (this.scene as any).hud?.toast?.(tr("Броневик подбит — забирай по [E]!"));
     // driver bails out (comedy: runs away on foot)
     (this.scene as any).spawnEnemyAt?.('rifle', this.x, GROUND_Y - 30);
   }
@@ -544,7 +545,7 @@ export class Machine extends Phaser.Physics.Arcade.Sprite {
     if (this.hp > this.hpMax * 0.5) {
       this.disabled = false; this.clearTint();
       if (this.scene.anims.exists('veh_apc_roll')) this.play('veh_apc_roll');
-      (this.scene as any).hud?.toast?.('Ремонтный дрон починил машину!');
+      (this.scene as any).hud?.toast?.(tr("Ремонтный дрон починил машину!"));
     }
   }
 }

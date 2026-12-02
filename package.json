@@ -5,7 +5,7 @@
   "type": "module",
   "description": "RUST SIGNAL — four-chapter browser game, deployable as a static website on any VPS",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/localize-site.mjs",
     "test": "vitest run",
     "test:site": "node scripts/site-smoke.mjs"
   },

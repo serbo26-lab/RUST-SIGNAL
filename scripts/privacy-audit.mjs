@@ -18,7 +18,7 @@ async function walk(dir='.') {
     if(skip.has(entry.name))continue;
     const path=join(dir,entry.name);
     if(entry.isDirectory()){await walk(path);continue;}
-    if(!entry.isFile()||!textExtensions.test(path)||path.endsWith('package-lock.json')||path.endsWith('scripts/privacy-audit.mjs'))continue;
+    if(!entry.isFile()||!textExtensions.test(path)||path.endsWith('package-lock.json')||path.replaceAll('\\', '/').endsWith('scripts/privacy-audit.mjs'))continue;
     const content=await readFile(path,'utf8');
     for(const pattern of suspicious){
       pattern.re.lastIndex=0;

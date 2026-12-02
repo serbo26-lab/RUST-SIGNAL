@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { resetOnlineCampaign } from '../game/online-leaderboard';
 import { VIEW_W, VIEW_H, run, saveRunPrefs, DIFFICULTY, DifficultyId, type EpisodeId } from '../game/core';
@@ -103,37 +104,37 @@ export class MenuScene extends Phaser.Scene {
     try { MUSIC.play('menu'); } catch { /* audio waits for user gesture */ }
 
     // --- Header Emblem + Record & Audio Mute ---
-    this.add.text(VIEW_W / 2, 34, 'РЖАВЫЙ СИГНАЛ', {
+    this.add.text(VIEW_W / 2, 34, tr("РЖАВЫЙ СИГНАЛ"), {
       fontFamily: 'monospace', fontSize: '36px', fontStyle: 'bold', color: '#ffd27a',
       stroke: '#3c160d', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(10);
-    this.add.text(VIEW_W / 2, 62, 'ОПЕРАЦИЯ «МАЯК-13»  ·  6 ЭПИЗОДОВ', {
+    this.add.text(VIEW_W / 2, 62, tr("ОПЕРАЦИЯ «МАЯК-13»  ·  6 ЭПИЗОДОВ"), {
       fontFamily: 'monospace', fontSize: '11px', color: '#7dd4e8', letterSpacing: 2,
     }).setOrigin(0.5).setDepth(10);
 
-    this.add.text(28, 22, `РЕКОРД: ${run.best}`, {
+    this.add.text(28, 22, tr("РЕКОРД: __RS0__", run.best), {
       fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#ffcf70',
       backgroundColor: '#121b28dd', padding: { x: 8, y: 4 },
     }).setDepth(12);
 
-    const muteBtn = this.add.text(VIEW_W - 28, 22, isAudioMuted() ? 'ЗВУК: ВЫКЛ [M]' : 'ЗВУК: ВКЛ [M]', {
+    const muteBtn = this.add.text(VIEW_W - 28, 22, isAudioMuted() ? tr("ЗВУК: ВЫКЛ [M]") : tr("ЗВУК: ВКЛ [M]"), {
       fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#9ee8f5',
       backgroundColor: '#121b28dd', padding: { x: 8, y: 4 },
     }).setOrigin(1, 0).setDepth(12).setInteractive({ useHandCursor: true });
     muteBtn.on('pointerdown', () => {
       const m = toggleAudioMute();
-      muteBtn.setText(m ? 'ЗВУК: ВЫКЛ [M]' : 'ЗВУК: ВКЛ [M]');
+      muteBtn.setText(m ? tr("ЗВУК: ВЫКЛ [M]") : tr("ЗВУК: ВКЛ [M]"));
       if (!m) SFX.play('ui_move', 0.6);
     });
 
     // --- Chapter Mission Selector Strip (y=78..148) + Preview Thumbnail ---
     const chapters: ChapterDef[] = [
-      { id: 1, tab: '01 ГАВАНЬ', heading: 'МИССИЯ: 01 ГАВАНЬ МЁРТВЫХ КОРАБЛЕЙ', thumb: 'loc_ep1', accent: 0xf4a852, unlocked: () => true },
-      { id: 2, tab: '02 ПОЕЗД', heading: 'МИССИЯ: 02 БРОНЕПОЕЗД №7', thumb: 'loc_ep2', accent: 0x7dd4e8, unlocked: () => run.episode2Unlocked },
-      { id: 3, tab: '03 ЗОНА', heading: 'МИССИЯ: 03 ЗЕЛЁНАЯ ЗОНА', thumb: 'loc_ep3', accent: 0x6ce8a0, unlocked: () => run.episode3Unlocked },
-      { id: 4, tab: '04 «НУЛЬ»', heading: 'МИССИЯ: 04 КОМПЛЕКС «НУЛЬ»', thumb: 'loc_ep4', accent: 0x62e5ff, unlocked: () => run.episode4Unlocked },
-      { id: 5, tab: '05 БАСТИОН', heading: 'МИССИЯ: 05 БАСТИОН «СЕВЕР»', thumb: 'loc_ep5', accent: 0x8ef2ff, unlocked: () => run.episode5Unlocked },
-      { id: 6, tab: '06 МАЯК-13', heading: 'МИССИЯ: 06 ЯДРО «МАЯК-13» (ФИНАЛ)', thumb: 'loc_ep6', accent: 0xff7ce2, unlocked: () => run.episode6Unlocked },
+      { id: 1, tab: tr("01 ГАВАНЬ"), heading: tr("МИССИЯ: 01 ГАВАНЬ МЁРТВЫХ КОРАБЛЕЙ"), thumb: 'loc_ep1', accent: 0xf4a852, unlocked: () => true },
+      { id: 2, tab: tr("02 ПОЕЗД"), heading: tr("МИССИЯ: 02 БРОНЕПОЕЗД №7"), thumb: 'loc_ep2', accent: 0x7dd4e8, unlocked: () => run.episode2Unlocked },
+      { id: 3, tab: tr("03 ЗОНА"), heading: tr("МИССИЯ: 03 ЗЕЛЁНАЯ ЗОНА"), thumb: 'loc_ep3', accent: 0x6ce8a0, unlocked: () => run.episode3Unlocked },
+      { id: 4, tab: tr("04 «НУЛЬ»"), heading: tr("МИССИЯ: 04 КОМПЛЕКС «НУЛЬ»"), thumb: 'loc_ep4', accent: 0x62e5ff, unlocked: () => run.episode4Unlocked },
+      { id: 5, tab: tr("05 БАСТИОН"), heading: tr("МИССИЯ: 05 БАСТИОН «СЕВЕР»"), thumb: 'loc_ep5', accent: 0x8ef2ff, unlocked: () => run.episode5Unlocked },
+      { id: 6, tab: tr("06 МАЯК-13"), heading: tr("МИССИЯ: 06 ЯДРО «МАЯК-13» (ФИНАЛ)"), thumb: 'loc_ep6', accent: 0xff7ce2, unlocked: () => run.episode6Unlocked },
     ];
 
     const stripPanel = this.add.graphics().setDepth(5);
@@ -162,7 +163,7 @@ export class MenuScene extends Phaser.Scene {
       if (!ch.unlocked()) {
         SFX.play('hurt', 0.45);
         heading.setVisible(false);
-        lockHint.setText(`ЗАКРЫТО: ПРОЙДИТЕ ЭПИЗОД ${id - 1}`).setVisible(true).setAlpha(1);
+        lockHint.setText(tr("ЗАКРЫТО: ПРОЙДИТЕ ЭПИЗОД __RS0__", id - 1)).setVisible(true).setAlpha(1);
         this.tweens.killTweensOf(lockHint);
         this.tweens.add({
           targets: lockHint, alpha: 0, delay: 1400, duration: 300,
@@ -204,9 +205,9 @@ export class MenuScene extends Phaser.Scene {
     const defs = [
       {
         id: 'ignis' as const,
-        name: 'ЛЕНА «ИСКРА» ВОЛКОВА',
-        role: 'РАЗВЕДКА · МОБИЛЬНОСТЬ',
-        stats: '+СКОРОСТЬ  ·  ДЛИННЫЙ ПЕРЕКАТ',
+        name: tr("ЛЕНА «ИСКРА» ВОЛКОВА"),
+        role: tr("РАЗВЕДКА · МОБИЛЬНОСТЬ"),
+        stats: tr("+СКОРОСТЬ  ·  ДЛИННЫЙ ПЕРЕКАТ"),
         statBars: [92, 68, 86],
         illus: 'illus_volkova',
         fallback: 'portrait_ignis',
@@ -215,9 +216,9 @@ export class MenuScene extends Phaser.Scene {
       },
       {
         id: 'volt' as const,
-        name: 'МАКС «ГРОМ» ОРЛОВ',
-        role: 'ШТУРМОВИК · ТЯЖЁЛОЕ ОРУЖИЕ',
-        stats: 'СТАРТ: ПУЛЕМЁТ · +БРОНЯ · 5 ГРАНАТ',
+        name: tr("МАКС «ГРОМ» ОРЛОВ"),
+        role: tr("ШТУРМОВИК · ТЯЖЁЛОЕ ОРУЖИЕ"),
+        stats: tr("СТАРТ: ПУЛЕМЁТ · +БРОНЯ · 5 ГРАНАТ"),
         statBars: [72, 95, 92],
         illus: 'illus_orlov',
         fallback: 'portrait_volt',
@@ -272,7 +273,7 @@ export class MenuScene extends Phaser.Scene {
       }).setDepth(10);
 
       // Compact visual stat bars (СКОР / БРОН / МОЩЬ)
-      const statNames = ['СКОР', 'БРОН', 'ОГНЬ'];
+      const statNames = [tr("СКОР"), tr("БРОН"), tr("ОГНЬ")];
       statNames.forEach((sn, si) => {
         const sy = cy + 72 + si * 18;
         this.add.text(tx, sy, sn, { fontFamily: 'monospace', fontSize: '10px', color: '#8398ad' }).setDepth(10);
@@ -287,7 +288,7 @@ export class MenuScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(10);
 
       // Active badge placeholder (managed via highlight redraw)
-      this.add.text(x, cy + h - 16, i === 0 ? '[ A / ← ] РЫВОК И МАНЁВР' : '[ D / → ] ПУЛЕМЁТ И БРОНЯ', {
+      this.add.text(x, cy + h - 16, i === 0 ? tr("[ A / ← ] РЫВОК И МАНЁВР") : tr("[ D / → ] ПУЛЕМЁТ И БРОНЯ"), {
         fontFamily: 'monospace', fontSize: '10px', color: '#78899e',
       }).setOrigin(0.5).setDepth(10);
     });
@@ -305,7 +306,7 @@ export class MenuScene extends Phaser.Scene {
       const id = this.diffs[this.diffIdx];
       run.difficulty = id;
       const spec = DIFFICULTY[id];
-      this.diffText.setText(`СЛОЖНОСТЬ: ${spec.name} [W/S] · ${spec.desc}`);
+      this.diffText.setText(tr("СЛОЖНОСТЬ: __RS0__ [W/S] · __RS1__", spec.name, spec.desc));
       this.diffText.setColor(id === 'hardcore' ? '#ff7d70' : id === 'rookie' ? '#95f5b2' : '#ffd984');
     };
     renderDiff();
@@ -324,7 +325,7 @@ export class MenuScene extends Phaser.Scene {
     };
     drawCta(false);
 
-    const startButton = this.add.text(VIEW_W / 2, 471, '▶   НАЧАТЬ ОПЕРАЦИЮ  [ENTER / J]', {
+    const startButton = this.add.text(VIEW_W / 2, 471, tr("▶   НАЧАТЬ ОПЕРАЦИЮ  [ENTER / J]"), {
       fontFamily: 'monospace', fontSize: '17px', fontStyle: 'bold', color: '#e6fff9',
     }).setOrigin(0.5).setDepth(12).setInteractive({ useHandCursor: true });
     startButton.on('pointerover', () => drawCta(true));
@@ -333,7 +334,7 @@ export class MenuScene extends Phaser.Scene {
     this.tweens.add({ targets: startButton, scale: { from: 1, to: 1.03 }, duration: 750, yoyo: true, repeat: -1 });
 
     // Footer tactical legend
-    this.add.text(VIEW_W / 2, 514, 'УПРАВЛЕНИЕ: A/D ХОД · W/S/Q ПРИЦЕЛ · SPACE ПРЫЖОК · J/ЛКМ ОГОНЬ · K ГРАНАТА · L ПЕРЕКАТ · E ДЕЙСТВИЕ', {
+    this.add.text(VIEW_W / 2, 514, tr("УПРАВЛЕНИЕ: A/D ХОД · W/S/Q ПРИЦЕЛ · SPACE ПРЫЖОК · J/ЛКМ ОГОНЬ · K ГРАНАТА · L ПЕРЕКАТ · E ДЕЙСТВИЕ"), {
       fontFamily: 'monospace', fontSize: '9.5px', color: '#8da1b8',
     }).setOrigin(0.5).setDepth(10);
 
@@ -389,7 +390,7 @@ export class MenuScene extends Phaser.Scene {
   private showFatal(msg: string) {
     this.add.rectangle(VIEW_W / 2, VIEW_H / 2, 740, 120, 0x26080b, 0.95)
       .setStrokeStyle(2, 0xff5a5a).setDepth(500);
-    this.add.text(VIEW_W / 2, VIEW_H / 2, `ОШИБКА ЗАПУСКА УРОВНЯ:\n${msg}`, {
+    this.add.text(VIEW_W / 2, VIEW_H / 2, tr("ОШИБКА ЗАПУСКА УРОВНЯ:\n__RS0__", msg), {
       fontFamily: 'monospace', fontSize: '13px', color: '#ffe5e5', align: 'center', wordWrap: { width: 700 },
     }).setOrigin(0.5).setDepth(501);
   }
@@ -429,7 +430,7 @@ export class MenuScene extends Phaser.Scene {
       const running = lvl?.scene?.isActive?.() || lvl?.scene?.isPaused?.();
       if (!running) {
         this.scene.restart();
-        const msg = (window as any).__RS_FATAL__ || 'Сцена уровня не запустилась (см. консоль браузера — F12).';
+        const msg = (window as any).__RS_FATAL__ || tr("Сцена уровня не запустилась (см. консоль браузера — F12).");
         this.time.delayedCall(100, () => this.showFatal(msg));
       }
     });

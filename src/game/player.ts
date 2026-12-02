@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import {
   PLAYER_SPEED, JUMP_VELOCITY, ROLL_SPEED, ROLL_TIME,
@@ -302,7 +303,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (time - this.lastFire < spec.cooldown) return;
     if (spec.ammoMax > 0 && this.ammo <= 0) {
       this.weapon = 'pistol'; this.ammo = 0;
-      (this.scene as any).hud?.flashWeapon?.('ПАТРОНЫ КОНЧИЛИСЬ');
+      (this.scene as any).hud?.flashWeapon?.(tr("ПАТРОНЫ КОНЧИЛИСЬ"));
       return;
     }
     this.lastFire = time;

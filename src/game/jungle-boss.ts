@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { diff, GROUND_Y, WORLD_W, rand, shake, addScaledScore, scorePopup } from './core';
 import { SFX } from './audio';
@@ -41,7 +42,7 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
     if (scene.add?.circle) {
       this.bioGlow = scene.add.circle(x - 10, this.y - 12, 84, 0x62f58f, 0.18)
         .setDepth(63).setBlendMode(Phaser.BlendModes.ADD);
-      this.weakTag = scene.add.text(x - 10, this.y - 120, 'ЯДРО ОГОЛЕНО x2.2!', {
+      this.weakTag = scene.add.text(x - 10, this.y - 120, tr("ЯДРО ОГОЛЕНО x2.2!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#a8ffcf', stroke: '#0c1d15', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95).setVisible(false);
@@ -58,14 +59,14 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
     if (!scene?.traversal?.addOneWayDeck) return;
     const minL = Math.max(WORLD_W - 920, this.anchorX - 420);
     scene.traversal.addJumpPad(Math.max(minL + 26, this.anchorX - 385), GROUND_Y + 35, -855);
-    scene.traversal.addOneWayDeck(Math.max(minL + 85, this.anchorX - 350), GROUND_Y - 115, 210, 'ВЕТКА КРОНЫ');
+    scene.traversal.addOneWayDeck(Math.max(minL + 85, this.anchorX - 350), GROUND_Y - 115, 210, tr("ВЕТКА КРОНЫ"));
 
     this.nodes = new BossShieldNodes(scene, this, () => {
       if (!this.alive) return;
       this.exposedUntil = Math.max(this.exposedUntil, scene.time.now + 4400);
       this.nextAttack = Math.max(this.nextAttack, scene.time.now + 950);
       scene.fx?.signalGlitch?.(this.x, this.y);
-      scorePopup(scene, this.x - 15, this.y - 120, 'БИО-ЩИТ СНЯТ! x2.2', '#95ffcf');
+      scorePopup(scene, this.x - 15, this.y - 120, tr("БИО-ЩИТ СНЯТ! x2.2"), '#95ffcf');
       this.takeDamage(7);
     });
     this.spawnBioNodes(4);
@@ -73,8 +74,8 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
 
   private spawnBioNodes(nodeHp = 4) {
     this.nodes?.spawnWave([
-      { offsetX: -145, offsetY: -62, hp: nodeHp, color: 0x2f8e5b, trimColor: 0x7effb2, label: 'СБЕЙ БИО-УЗЛЫ!' },
-      { offsetX: -175, offsetY: 56, hp: nodeHp, color: 0x2f8e5b, trimColor: 0x7effb2, label: 'СБЕЙ БИО-УЗЛЫ!' },
+      { offsetX: -145, offsetY: -62, hp: nodeHp, color: 0x2f8e5b, trimColor: 0x7effb2, label: tr("СБЕЙ БИО-УЗЛЫ!") },
+      { offsetX: -175, offsetY: 56, hp: nodeHp, color: 0x2f8e5b, trimColor: 0x7effb2, label: tr("СБЕЙ БИО-УЗЛЫ!") },
     ]);
   }
 
@@ -100,7 +101,7 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
       this.setTexture('jg_heart2');
       this.bioGlow?.setFillStyle(0xff66a3, 0.28);
       this.nextAttack = this.scene.time.now + 1800;
-      s.hud?.banner?.('ЯДРО ПРОБУЖДАЕТСЯ!');
+      s.hud?.banner?.(tr("ЯДРО ПРОБУЖДАЕТСЯ!"));
       s.fx?.signalGlitch?.(this.x, this.y);
       s.fx?.debris?.(this.x, this.y, 18, [0x86dda8, 0xe386a4, 0x7acc84]);
       shake(this.scene, 310, .013);
@@ -110,8 +111,8 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
     if (this.phase === 2 && !this.overdrive && this.hp <= this.hpMax * 0.25) {
       this.overdrive = true;
       this.exposedUntil = now + 99999;
-      s.hud?.banner?.('СЕРДЦЕ ЗОНЫ ТРЕЩИТ!');
-      s.hud?.toast?.('Панцирь лопнул — добивай открытое ядро!', 3000);
+      s.hud?.banner?.(tr("СЕРДЦЕ ЗОНЫ ТРЕЩИТ!"));
+      s.hud?.toast?.(tr("Панцирь лопнул — добивай открытое ядро!"), 3000);
       SFX.play('boss_roar', 0.9);
     }
   }
@@ -152,7 +153,7 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
         warnMs: 920,
         sweepMs: 720,
         color: 0x6dff9e,
-        label: '! УДАР КОРНЕЙ ПО ПОЛУ — НА ВЕТКУ!',
+        label: tr("! УДАР КОРНЕЙ ПО ПОЛУ — НА ВЕТКУ!"),
         isAliveFn: () => this.alive,
       });
     } else if (mod === 1 && this.phase === 2) {
@@ -165,7 +166,7 @@ export class JungleHeart extends Phaser.Physics.Arcade.Sprite {
         warnMs: 960,
         sweepMs: 740,
         color: 0xff66b8,
-        label: '▲ ОБЛАКО СПОР НАВЕРХУ — ВНИЗ (S+SPACE)!',
+        label: tr("▲ ОБЛАКО СПОР НАВЕРХУ — ВНИЗ (S+SPACE)!"),
         isAliveFn: () => this.alive,
       });
     } else if (mod === 2) {

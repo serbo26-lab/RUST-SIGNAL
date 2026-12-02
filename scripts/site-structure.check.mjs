@@ -68,3 +68,29 @@ for (const page of pages) {
 }
 
 console.log('PASS: '+pages.length+' unique, linked, crawlable HTML pages');
+
+// Every Russian route must have an independently crawlable English counterpart.
+const enTitles = new Set();
+for (const page of pages) {
+  const enPage = '/en' + page;
+  const en = await readFile(new URL(enPage.slice(1) + 'index.html', root), 'utf8');
+  const ru = await readFile(new URL(page.slice(1) + 'index.html', root), 'utf8');
+  const title = en.match(/<title>([^<]+)<\/title>/)?.[1];
+  assert(title && !enTitles.has(title), 'Missing or duplicate English title: ' + enPage);
+  enTitles.add(title);
+  assert(en.includes('<html lang="en">') && en.includes('"inLanguage":"en"'), 'English language metadata: ' + enPage);
+  assert(!/[А-Яа-яЁё]/.test(en), 'Russian text in English HTML: ' + enPage);
+  assert(en.includes('data-rs-language="ru" href="' + page + '"'), 'Missing switch to Russian: ' + enPage);
+  assert(ru.includes('data-rs-language="en" href="' + enPage + '"'), 'Missing switch to English: ' + page);
+  const links = [...en.matchAll(/(?:href|src)="(\/[^"#?]*)"/g)].map(x => x[1]);
+  for (const link of links)
+    await stat(new URL(link.slice(1) + (link.endsWith('/') ? 'index.html' : ''), root)).catch(() => {
+      throw Error('Broken English link: ' + enPage + ' -> ' + link);
+    });
+  const expected = [...ru.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/g)]
+    .map(x => x[1]).filter(x => pages.includes(x)).map(x => '/en' + x);
+  assert(expected.every(link => links.includes(link)), 'English navigation lost a Russian page link: ' + enPage);
+  const images = html => [...html.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(x => x[1]);
+  assert.deepEqual(images(en), images(ru), 'Localized page artwork changed: ' + enPage);
+}
+console.log('PASS: ' + pages.length + ' English counterparts, language switches, metadata, assets and mirrored navigation');

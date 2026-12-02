@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { VIEW_W, run, WEAPONS, diff, DIFFICULTY, WeaponId } from '../game/core';
 import { isAudioMuted, toggleAudioMute, SFX } from '../game/audio';
@@ -10,12 +11,12 @@ const WEAP_TEX: Record<WeaponId, string> = {
 };
 
 const BOSS_NAMES: Record<string, string> = {
-  Level: 'КРАН «МАЯК-6»',
-  Train: 'БРОНЕПОЕЗД №7',
-  Jungle: 'СЕРДЦЕ ДЖУНГЛЕЙ',
-  Facility: 'РЕАКТОР «НУЛЬ»',
-  Bastion: 'ШАГОХОД «ЦИТАДЕЛЬ-9»',
-  Beacon: 'ПРА-ПЕРЕДАТЧИК «АЛЬФА-13»',
+  Level: tr("КРАН «МАЯК-6»"),
+  Train: tr("БРОНЕПОЕЗД №7"),
+  Jungle: tr("СЕРДЦЕ ДЖУНГЛЕЙ"),
+  Facility: tr("РЕАКТОР «НУЛЬ»"),
+  Bastion: tr("ШАГОХОД «ЦИТАДЕЛЬ-9»"),
+  Beacon: tr("ПРА-ПЕРЕДАТЧИК «АЛЬФА-13»"),
 };
 
 /** Tactical Neo-Retro Arcade HUD: hero badge, armor pips, score, weapon deck, mute & dramatic boss bar. */
@@ -63,7 +64,7 @@ export class Hud {
     }
 
     // Hero callsign & score
-    const badge = isIgnis ? 'ИСКРА' : 'ГРОМ';
+    const badge = isIgnis ? tr("ИСКРА") : tr("ГРОМ");
     scene.add.text(58, 12, `${badge} · ${DIFFICULTY[run.difficulty].name}`, {
       fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: isIgnis ? '#ff947a' : '#7ee3fa',
     }).setScrollFactor(0).setDepth(901);
@@ -75,14 +76,14 @@ export class Hud {
       this.livesPips.push(pip);
     }
 
-    this.grenTxt = scene.add.text(144, 28, 'ГР×3', {
+    this.grenTxt = scene.add.text(144, 28, tr("ГР×3"), {
       fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#ffd468',
     }).setScrollFactor(0).setDepth(901);
 
     this.scoreTxt = scene.add.text(184, 12, '000000', {
       fontFamily: 'monospace', fontSize: '14px', fontStyle: 'bold', color: '#ffe594',
     }).setScrollFactor(0).setDepth(901);
-    this.bestTxt = scene.add.text(184, 30, `РЕК ${run.best}`, {
+    this.bestTxt = scene.add.text(184, 30, tr("РЕК __RS0__", run.best), {
       fontFamily: 'monospace', fontSize: '10px', color: '#8ba4ba',
     }).setScrollFactor(0).setDepth(901);
 
@@ -91,7 +92,7 @@ export class Hud {
       .setOrigin(0).setStrokeStyle(1, 0x5c7a62).setScrollFactor(0).setDepth(901).setVisible(false);
     this.tankBar = scene.add.rectangle(11, 63, 146, 6, 0x99d96e, 1)
       .setOrigin(0).setScrollFactor(0).setDepth(902).setVisible(false);
-    this.tankTxt = scene.add.text(162, 59, 'РС-7', {
+    this.tankTxt = scene.add.text(162, 59, tr("РС-7"), {
       fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '#99d96e',
     }).setScrollFactor(0).setDepth(901).setVisible(false);
 
@@ -106,7 +107,7 @@ export class Hud {
       : null;
     if (this.weapIcon) rightG.lineStyle(1, 0x3b5470, 0.9).strokeRect(VIEW_W - 248, 15, 52, 36);
 
-    this.weapTxt = scene.add.text(VIEW_W - 190, 12, 'ПИСТОЛЕТ  ∞', {
+    this.weapTxt = scene.add.text(VIEW_W - 190, 12, tr("ПИСТОЛЕТ  ∞"), {
       fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#9cf5ff',
     }).setScrollFactor(0).setDepth(901);
 
@@ -115,7 +116,7 @@ export class Hud {
     this.ammoBar = scene.add.rectangle(VIEW_W - 189, 33, 164, 5, 0x56e0ec, 1)
       .setOrigin(0).setScrollFactor(0).setDepth(902);
 
-    this.muteTxt = scene.add.text(VIEW_W - 190, 42, isAudioMuted() ? '[M] ЗВУК: ВЫКЛ' : '[M] ЗВУК · [ESC] ПАУЗА', {
+    this.muteTxt = scene.add.text(VIEW_W - 190, 42, isAudioMuted() ? tr("[M] ЗВУК: ВЫКЛ") : tr("[M] ЗВУК · [ESC] ПАУЗА"), {
       fontFamily: 'monospace', fontSize: '9px', color: '#8ba2b8',
     }).setScrollFactor(0).setDepth(902).setInteractive({ useHandCursor: true });
     this.muteTxt.on('pointerdown', () => this.toggleMute());
@@ -127,7 +128,7 @@ export class Hud {
     const bBg = scene.add.graphics();
     bBg.fillStyle(0x160a0e, 0.94).fillRect(-bw / 2, 0, bw, 32);
     bBg.lineStyle(2, 0xe84855, 1).strokeRect(-bw / 2, 0, bw, 32);
-    const bossTitle = BOSS_NAMES[scene.scene.key] ?? 'БОСС';
+    const bossTitle = BOSS_NAMES[scene.scene.key] ?? tr("БОСС");
     this.bossLabel = scene.add.text(0, 7, bossTitle, {
       fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#ffd080',
     }).setOrigin(0.5);
@@ -156,8 +157,8 @@ export class Hud {
 
   private toggleMute() {
     const m = toggleAudioMute();
-    this.muteTxt.setText(m ? '[M] ЗВУК: ВЫКЛ' : '[M] ЗВУК · [ESC] ПАУЗА');
-    this.toast(m ? 'ЗВУК ВЫКЛЮЧЕН' : 'ЗВУК ВКЛЮЧЕН', 900);
+    this.muteTxt.setText(m ? tr("[M] ЗВУК: ВЫКЛ") : tr("[M] ЗВУК · [ESC] ПАУЗА"));
+    this.toast(m ? tr("ЗВУК ВЫКЛЮЧЕН") : tr("ЗВУК ВКЛЮЧЕН"), 900);
     if (!m) SFX.play('ui_move', 0.6);
   }
 
@@ -175,7 +176,7 @@ export class Hud {
       }
     }
     this.scoreTxt.setText(String(run.score).padStart(6, '0'));
-    this.bestTxt.setText(`РЕК ${Math.max(run.best, run.score)}`);
+    this.bestTxt.setText(tr("РЕК __RS0__", Math.max(run.best, run.score)));
 
     const wId = (player?.weapon ?? 'pistol') as WeaponId;
     const w = WEAPONS[wId] ?? WEAPONS.pistol;
@@ -191,7 +192,7 @@ export class Hud {
     const frac = wId === 'pistol' || w.ammoMax <= 0 ? 1 : Phaser.Math.Clamp((player?.ammo ?? 0) / w.ammoMax, 0, 1);
     this.ammoBar.width = Math.max(2, 164 * frac);
     this.ammoBar.setFillStyle(wId === 'laser' ? 0x62f2ff : wId === 'shotgun' ? 0xffb852 : wId === 'mg' ? 0xffde6a : 0x7fd4e8);
-    this.grenTxt.setText(`ГР×${player?.grenades ?? 0}`);
+    this.grenTxt.setText(tr("ГР×__RS0__", player?.grenades ?? 0));
 
     const showT = !!tank?.active;
     this.tankBg.setVisible(showT);
@@ -205,7 +206,7 @@ export class Hud {
       const crit = tf <= 0.35;
       this.tankBar.setFillStyle(tf > 0.5 ? 0x99d96e : tf > 0.35 ? 0xffbf4d : 0xff5447);
       this.tankTxt
-        .setText(crit ? `РС-7 ${cur}/${maxHp} ⚠ [E]` : `РС-7 ${cur}/${maxHp}`)
+        .setText(crit ? tr("РС-7 __RS0__/__RS1__ ⚠ [E]", cur, maxHp) : tr("РС-7 __RS0__/__RS1__", cur, maxHp))
         .setColor(crit ? '#ff7c6e' : '#99d96e');
     }
 
@@ -231,7 +232,7 @@ export class Hud {
     this.scene.time.delayedCall(250, () => {
       if (this.weapTxt.active) this.weapTxt.setColor('#9cf5ff');
     });
-    const msg = /КОНЧИЛ|ПУСТ|ВЫШЛ/.test(name) ? name : `ВЗЯТО: ${name}`;
+    const msg = /КОНЧИЛ|ПУСТ|ВЫШЛ|OUT OF AMMO|EMPTY|RAN OUT/i.test(name) ? name : tr("ВЗЯТО: __RS0__", name);
     this.toast(msg, 1600);
   }
 

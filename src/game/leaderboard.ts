@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import type { DifficultyId, EpisodeId } from './core';
 
 export const LEADERBOARD_STORAGE_KEY = 'rs_leaderboard_v1';
@@ -27,37 +28,37 @@ export const DIFFICULTY_META: Record<
   { title: string; multLabel: string; summary: string; livesLabel: string }
 > = {
   rookie: {
-    title: 'Рекрут',
+    title: tr("Рекрут"),
     multLabel: '×1.0',
-    livesLabel: '4 жизни',
-    summary: '4 жизни · ×1.0 к очкам · урон по вам вдвое ниже',
+    livesLabel: tr("4 жизни"),
+    summary: tr("4 жизни · ×1.0 к очкам · урон по вам вдвое ниже"),
   },
   veteran: {
-    title: 'Ветеран',
+    title: tr("Ветеран"),
     multLabel: '×1.25',
-    livesLabel: '3 жизни',
-    summary: '3 жизни · ×1.25 к очкам · основной режим',
+    livesLabel: tr("3 жизни"),
+    summary: tr("3 жизни · ×1.25 к очкам · основной режим"),
   },
   hardcore: {
-    title: 'Хардкор',
+    title: tr("Хардкор"),
     multLabel: '×2.0',
-    livesLabel: '1 жизнь',
-    summary: '1 жизнь · ×2.0 к очкам · враги бьют на 50% больнее и живут дольше',
+    livesLabel: tr("1 жизнь"),
+    summary: tr("1 жизнь · ×2.0 к очкам · враги бьют на 50% больнее и живут дольше"),
   },
 };
 
 export const EPISODE_LABELS: Record<EpisodeId, string> = {
-  1: 'Эп. 1 · Гавань',
-  2: 'Эп. 2 · Поезд',
-  3: 'Эп. 3 · Зона',
-  4: 'Эп. 4 · «Нуль»',
-  5: 'Эп. 5 · Бастион',
-  6: 'Эп. 6 · Маяк-13',
+  1: tr("Эп. 1 · Гавань"),
+  2: tr("Эп. 2 · Поезд"),
+  3: tr("Эп. 3 · Зона"),
+  4: tr("Эп. 4 · «Нуль»"),
+  5: tr("Эп. 5 · Бастион"),
+  6: tr("Эп. 6 · Маяк-13"),
 };
 
 export const HERO_LABELS: Record<'ignis' | 'volt', string> = {
-  ignis: 'Искра',
-  volt: 'Гром',
+  ignis: tr("Искра"),
+  volt: tr("Гром"),
 };
 
 function safeGet(key: string): string | null {
@@ -87,7 +88,7 @@ export function sanitizeNickname(raw: string): string {
 export function validateNickname(raw: string): { ok: true; value: string } | { ok: false; error: string } {
   const value = sanitizeNickname(raw);
   if (value.length < 2) {
-    return { ok: false, error: 'Введите позывной от 2 до 16 символов.' };
+    return { ok: false, error: tr("Введите позывной от 2 до 16 символов.") };
   }
   return { ok: true, value };
 }

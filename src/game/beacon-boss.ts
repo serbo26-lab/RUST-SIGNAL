@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { diff, GROUND_Y, WORLD_W, rand, shake, addScaledScore, scorePopup } from './core';
 import { SFX } from './audio';
@@ -60,7 +61,7 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
       this.shieldRing = scene.add.circle(x, this.y - 10, 122, 0x52e8ff, 0.06)
         .setStrokeStyle(3, 0x5ef5eb, 0.78).setDepth(68)
         .setBlendMode(Phaser.BlendModes.ADD).setVisible(!weakened);
-      this.weakTag = scene.add.text(x, this.y - 138, 'РАЗГЕРМЕТИЗАЦИЯ ЯДРА x2.3!', {
+      this.weakTag = scene.add.text(x, this.y - 138, tr("РАЗГЕРМЕТИЗАЦИЯ ЯДРА x2.3!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ff9ee6', stroke: '#100c1e', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95).setVisible(false);
@@ -79,7 +80,7 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
     if (!scene?.traversal?.addOneWayDeck) return;
     const minL = Math.max(WORLD_W - 920, this.anchorX - 420);
     scene.traversal.addJumpPad(Math.max(minL + 26, this.anchorX - 385), GROUND_Y + 35, -875);
-    scene.traversal.addOneWayDeck(Math.max(minL + 84, this.anchorX - 350), GROUND_Y - 128, 228, 'НЕФ «АЛЬФЫ»');
+    scene.traversal.addOneWayDeck(Math.max(minL + 84, this.anchorX - 350), GROUND_Y - 128, 228, tr("НЕФ «АЛЬФЫ»"));
 
     this.nodes = new BossShieldNodes(scene, this, () => {
       if (!this.alive) return;
@@ -87,14 +88,14 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
       this.nextAttack = Math.max(this.nextAttack, scene.time.now + 950);
       scene.fx?.signalGlitch?.(this.x, this.y - 12);
       scene.fx?.bigBoom?.(this.x - 8, this.y - 18, 0.9);
-      scorePopup(scene, this.x - 10, this.y - 134, 'РЕЗОНАТОРЫ СБИТЫ! x2.3', '#96fff6');
+      scorePopup(scene, this.x - 10, this.y - 134, tr("РЕЗОНАТОРЫ СБИТЫ! x2.3"), '#96fff6');
       this.takeDamage(10);
     });
     this.spawnPylons(4);
   }
 
   private spawnPylons(pylonHp = 4) {
-    const label = 'СБЕЙ РЕЗОНАТОРНЫЕ ПИЛОНЫ!';
+    const label = tr("СБЕЙ РЕЗОНАТОРНЫЕ ПИЛОНЫ!");
     this.nodes?.spawnWave([
       { offsetX: -32, offsetY: -18, orbitRadius: 102, orbitSpeed: 1.5, orbitPhase: 0, hp: pylonHp, color: 0x10384e, trimColor: 0x5ef5eb, label },
       { offsetX: -32, offsetY: -18, orbitRadius: 102, orbitSpeed: 1.5, orbitPhase: (Math.PI * 2) / 3, hp: pylonHp, color: 0x261646, trimColor: 0xff5ce8, label },
@@ -132,7 +133,7 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
       this.phase = 2;
       SFX.play('boss_roar', 0.95);
       shake(this.scene, 9, 300);
-      S.hud?.banner?.('АЛЬФА-13 — РЕЗОНАНС ВТОРОЙ ЧАСТОТЫ!');
+      S.hud?.banner?.(tr("АЛЬФА-13 — РЕЗОНАНС ВТОРОЙ ЧАСТОТЫ!"));
       if (this.usesPackArt && this.scene.textures.get('ep6_boss_source').has('f1')) {
         this.setFrame('f1');
       }
@@ -146,7 +147,7 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
       if (this.usesPackArt && this.scene.textures.get('ep6_boss_source').has('f2')) {
         this.setFrame('f2');
       }
-      S.hud?.toast?.('КУПОЛ СОРВАН — БЕЙ В САМОЕ ЯДРО!', 2700);
+      S.hud?.toast?.(tr("КУПОЛ СОРВАН — БЕЙ В САМОЕ ЯДРО!"), 2700);
     }
 
     if (this.hp <= 0) this.die();
@@ -204,14 +205,14 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
           hp: 4,
           texKey: 'bullet_e',
           tint: 0xff5ce8,
-          label: 'СБЕЙ СФЕРУ РЕЗОНАНСА!',
+          label: tr("СБЕЙ СФЕРУ РЕЗОНАНСА!"),
           onIntercepted: (ix, iy) => {
             if (!this.alive) return;
             S.fx?.signalGlitch?.(ix, iy);
             S.fx?.bigBoom?.(ix, iy, 0.95);
             shake(this.scene, 8, 260);
             this.exposedUntil = Math.max(this.exposedUntil, (this.scene.time?.now ?? 0) + 3600);
-            scorePopup(this.scene, ix, iy - 16, 'ОБРАТНЫЙ ИМПУЛЬС x2.3!', '#ff9cf0');
+            scorePopup(this.scene, ix, iy - 16, tr("ОБРАТНЫЙ ИМПУЛЬС x2.3!"), '#ff9cf0');
             this.takeDamage(8);
           },
           onImpact: (ix, iy) => {
@@ -236,7 +237,7 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
         warnMs: 920,
         sweepMs: 740,
         color: upperTier ? 0xff4fd8 : 0x5ef5eb,
-        label: upperTier ? '▲ ВОЛНА НА ГАЛЕРЕЮ! ПРЫГАЙ ВНИЗ!' : '▼ ГАРМОНИКА ПО ПОЛУ! НА МОСТИК!',
+        label: upperTier ? tr("▲ ВОЛНА НА ГАЛЕРЕЮ! ПРЫГАЙ ВНИЗ!") : tr("▼ ГАРМОНИКА ПО ПОЛУ! НА МОСТИК!"),
         isAliveFn: () => this.alive,
       });
     } else {
@@ -261,7 +262,7 @@ export class SourceBoss extends Phaser.Physics.Arcade.Sprite {
     const S = this.scene as any;
     const bx = this.x, by = this.y;
     const pts = addScaledScore(S, 5500);
-    scorePopup(S, bx - 10, by - 100, `+${pts} АЛЬФА-13 ОТКЛЮЧЕНА!`, '#8ef6ff');
+    scorePopup(S, bx - 10, by - 100, tr("+__RS0__ АЛЬФА-13 ОТКЛЮЧЕНА!", pts), '#8ef6ff');
 
     for (let i = 0; i < 8; i++) {
       S.time.delayedCall(i * 150, () => {

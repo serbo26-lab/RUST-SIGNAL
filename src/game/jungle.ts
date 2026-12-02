@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { beginOnlineRun } from './online-leaderboard';
 import {
@@ -136,25 +137,25 @@ export class JungleScene extends Phaser.Scene {
     // Multi-tier canopy bridges, glowing elastic spore-cap bounce pads, vine ziplines & living lifts
     this.traversal = new StageTraversal(this, 'jungle');
     this.traversal.addJumpPad(610, GROUND_Y + 35, -850);
-    this.traversal.addOneWayDeck(590, GROUND_Y - 116, 350, 'КРОНА ДЕРЕВА');
+    this.traversal.addOneWayDeck(590, GROUND_Y - 116, 350, tr("КРОНА ДЕРЕВА"));
     this.traversal.addBonusCache(685, GROUND_Y - 116, 'mg');
     this.traversal.addHangingCargo(845, GROUND_Y - 116, 58);
     this.traversal.addZipLine(940, GROUND_Y - 116, 1300, GROUND_Y - 94);
 
     this.traversal.addMovingLift(1604, GROUND_Y - 14, 1604, GROUND_Y - 130, 92, 3200);
-    this.traversal.addOneWayDeck(1710, GROUND_Y - 130, 340, 'ВЕРХНИЙ ЯРУС');
+    this.traversal.addOneWayDeck(1710, GROUND_Y - 130, 340, tr("ВЕРХНИЙ ЯРУС"));
     this.traversal.addBonusCache(1880, GROUND_Y - 130, 'intel');
     this.traversal.addHangingCargo(1940, GROUND_Y - 130, 58);
     this.traversal.addOneWayDeck(2160, GROUND_Y - 84, 240);
 
     this.traversal.addJumpPad(2960, GROUND_Y + 35, -865);
-    this.traversal.addOneWayDeck(2920, GROUND_Y - 124, 360, 'ПЛОЩАДКА ЛИАН');
+    this.traversal.addOneWayDeck(2920, GROUND_Y - 124, 360, tr("ПЛОЩАДКА ЛИАН"));
     this.traversal.addBonusCache(3100, GROUND_Y - 124, 'laser');
     this.traversal.addMovingLift(3335, GROUND_Y - 114, 3510, GROUND_Y - 114, 92, 2700, 0.2);
     this.traversal.addZipLine(3540, GROUND_Y - 114, 3910, GROUND_Y - 90);
 
     this.traversal.addJumpPad(4305, GROUND_Y + 35, -845);
-    this.traversal.addOneWayDeck(4320, GROUND_Y - 106, 360, 'ДРЕВНИЕ ВЕТВИ');
+    this.traversal.addOneWayDeck(4320, GROUND_Y - 106, 360, tr("ДРЕВНИЕ ВЕТВИ"));
     this.traversal.addHangingCargo(4410, GROUND_Y - 106, 56);
 
     this.traversal.bindActor(this.player);
@@ -212,8 +213,8 @@ export class JungleScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('rs:touch-pause', this.onTouchPause));
     this.events.on('rs:jungle-boss-dead', this.onVictory, this);
     MUSIC.play('level');
-    this.hud.banner('ЭПИЗОД 3: ЗЕЛЁНАЯ ЗОНА');
-    this.hud.toast('Сжигай коконы по пути — Сердце потеряет броню!', 3700);
+    this.hud.banner(tr("ЭПИЗОД 3: ЗЕЛЁНАЯ ЗОНА"));
+    this.hud.toast(tr("Сжигай коконы по пути — Сердце потеряет броню!"), 3700);
   }
 
   private decorateStage() {
@@ -225,7 +226,7 @@ export class JungleScene extends Phaser.Scene {
       this.tweens.add({ targets: plant, angle: { from: -3, to: 3 }, duration: 1400 + i * 50, repeat: -1, yoyo: true });
     }
     for (const x of [1030, 2940, 4150]) {
-      this.add.text(x, GROUND_Y - 130, '⚠ ЗАРАЖЁННЫЕ СПОРЫ', {
+      this.add.text(x, GROUND_Y - 130, tr("⚠ ЗАРАЖЁННЫЕ СПОРЫ"), {
         fontFamily: 'monospace', fontSize: '11px', color: '#b5faa7',
         stroke: '#112a25', strokeThickness: 3,
       }).setOrigin(.5).setDepth(70);
@@ -287,7 +288,7 @@ export class JungleScene extends Phaser.Scene {
       (pod.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setImmovable(true);
       pod.setData('hp', 7);
       this.growthPods.add(pod);
-      const label = this.add.text(x, y - 54, 'ЯДРО СПОР · 7 HP', {
+      const label = this.add.text(x, y - 54, tr("ЯДРО СПОР · 7 HP"), {
         fontFamily: 'monospace', fontSize: '12px', color: '#d1fab5',
         stroke: '#0d221e', strokeThickness: 4,
       }).setOrigin(.5).setDepth(100);
@@ -312,7 +313,7 @@ export class JungleScene extends Phaser.Scene {
     if (!pod?.active || this.finished) return false;
     const hp = Math.max(0, Number(pod.getData('hp') ?? 7) - amount);
     pod.setData('hp', hp);
-    (pod.getData('label') as Phaser.GameObjects.Text).setText('ЯДРО СПОР · ' + Math.ceil(hp) + ' HP');
+    (pod.getData('label') as Phaser.GameObjects.Text).setText(tr("ЯДРО СПОР · ") + Math.ceil(hp) + ' HP');
     this.fx.impact(pod.x, pod.y, 1, true);
     if (hp > 0) {
       if (this.textures.exists('prop_pod') && this.textures.get('prop_pod').has('f1')) {
@@ -328,8 +329,8 @@ export class JungleScene extends Phaser.Scene {
     this.fx.bigBoom(x,y,1.2);
     this.fx.debris(x,y,12,[0x86f2a3,0x4ebda9,0xb3a882]);
     addScaledScore(this, 600);
-    this.hud.toast('КОКОН СОЖЖЁН: '+this.podsDestroyed+'/3 · БРОНЯ БОССА ОСЛАБЛА',2500);
-    if(this.podsDestroyed===3)this.hud.banner('ВСЕ КОКОНЫ УНИЧТОЖЕНЫ!');
+    this.hud.toast(tr("КОКОН СОЖЖЁН: ")+this.podsDestroyed+tr("/3 · БРОНЯ БОССА ОСЛАБЛА"),2500);
+    if(this.podsDestroyed===3)this.hud.banner(tr("ВСЕ КОКОНЫ УНИЧТОЖЕНЫ!"));
     return true;
   }
 
@@ -347,15 +348,15 @@ export class JungleScene extends Phaser.Scene {
 
   private initBeats() {
     const once=(x:number,action:()=>void)=>this.beats.push({x,action,fired:false});
-    once(90,()=>this.hud.toast('Боцман: из джунглей тянет обрывками речи, тут всё насквозь фонит.',3000));
+    once(90,()=>this.hud.toast(tr("Боцман: из джунглей тянет обрывками речи, тут всё насквозь фонит."),3000));
     once(320,()=>{this.spawnWave(530,['rifle','spider']);this.spawnEnemyAt('rifle',780,GROUND_Y-165);});
-    once(900,()=>{this.warnSpore(1080);this.spawnWave(1140,['spider','spider']);this.traversal.spawnDropIn('rifle',1090,'▼ КОКОН');});
-    once(1500,()=>{this.hud.banner('КЛАДКА СПОР: БЕЙ ПО ЯДРУ');this.spawnWave(1720,['spider','drone']);this.spawnEnemyAt('gren',1890,GROUND_Y-170);});
+    once(900,()=>{this.warnSpore(1080);this.spawnWave(1140,['spider','spider']);this.traversal.spawnDropIn('rifle',1090,tr("▼ КОКОН"));});
+    once(1500,()=>{this.hud.banner(tr("КЛАДКА СПОР: БЕЙ ПО ЯДРУ"));this.spawnWave(1720,['spider','drone']);this.spawnEnemyAt('gren',1890,GROUND_Y-170);});
     once(2050,()=>this.rootAmbush());
-    once(2450,()=>{this.spawnWave(2710,['gren','spider']);this.props.barrel(2680);this.traversal.spawnDropIn('rifle',2640,'▼ КОКОН');});
+    once(2450,()=>{this.spawnWave(2710,['gren','spider']);this.props.barrel(2680);this.traversal.spawnDropIn('rifle',2640,tr("▼ КОКОН"));});
     once(2820,()=>{this.warnSpore(3010);this.spawnEnemyAt('drone',3220,GROUND_Y-120);this.spawnEnemyAt('rifle',3250,GROUND_Y-170);});
     once(3260,()=>this.sporeStorm());
-    once(3750,()=>{this.spawnWave(3970,['heavy','spider']);this.hud.toast('Коконы питают сигнал. Сжигай их по дороге.',2900);});
+    once(3750,()=>{this.spawnWave(3970,['heavy','spider']);this.hud.toast(tr("Коконы питают сигнал. Сжигай их по дороге."),2900);});
     once(4210,()=>{this.rootAmbush();this.spawnEnemyAt('gren',4480,GROUND_Y-155);});
     once(4650,()=>{this.spawnWave(4830,['drone','spider']);this.warnSpore(4740);this.traversal.spawnDropIn('rifle',4780);});
     once(5030,()=>this.enterHeartArena());
@@ -366,7 +367,7 @@ export class JungleScene extends Phaser.Scene {
     if(this.finished||!this.sys.isActive())return;
     this.sporeWaves++;
     const marker=this.add.ellipse(x,GROUND_Y+27,radius*2,16,0xa4ed81,.57).setDepth(90);
-    const text=this.add.text(x,GROUND_Y-85,'▼ СПОРЫ!',{
+    const text=this.add.text(x,GROUND_Y-85,tr("▼ СПОРЫ!"),{
       fontFamily:'monospace',fontSize:'13px',color:'#e0ffa3',
       stroke:'#162d2c',strokeThickness:4,
     }).setOrigin(.5).setDepth(99);
@@ -392,7 +393,7 @@ export class JungleScene extends Phaser.Scene {
 
   private rootAmbush() {
     this.ambushes++;
-    this.hud.banner('КОРНИ ДВИЖУТСЯ!');
+    this.hud.banner(tr("КОРНИ ДВИЖУТСЯ!"));
     const px=this.player.x;
     for(let i=0;i<3;i++)this.time.delayedCall(i*440,()=>{
       if(!this.sys.isActive()||this.finished)return;
@@ -403,7 +404,7 @@ export class JungleScene extends Phaser.Scene {
   }
 
   private sporeStorm() {
-    this.hud.banner('СПОРОВЫЙ ШТОРМ! ИЩИ УКРЫТИЕ');
+    this.hud.banner(tr("СПОРОВЫЙ ШТОРМ! ИЩИ УКРЫТИЕ"));
     for(let i=0;i<4;i++)this.time.delayedCall(i*850,()=>{
       if(!this.sys.isActive()||this.finished)return;
       const x=Phaser.Math.Clamp(this.player.x+(i%2?70:-45),3140,3940);
@@ -414,7 +415,7 @@ export class JungleScene extends Phaser.Scene {
   enterHeartArena() {
     if(this.bossEntered)return;
     this.bossEntered=true;
-    this.hud.banner('БИОПЕРЕДАТЧИК — СЕРДЦЕ ЗОНЫ');
+    this.hud.banner(tr("БИОПЕРЕДАТЧИК — СЕРДЦЕ ЗОНЫ"));
     MUSIC.play('boss');
     this.boss=new JungleHeart(this, Math.min(WORLD_W - 340, this.player.x + 430));
     lockBossArena(this,this.player,this.boss);
@@ -470,8 +471,8 @@ export class JungleScene extends Phaser.Scene {
     unlockEpisode4();
     MUSIC.stop();
     const br = finalizeEpisodeVictory(this, 3, Math.max(1, Math.round(this.activeMs / 1000)));
-    this.hud.banner('ЭПИЗОД 3 ПРОЙДЕН!');
-    this.hud.toast(`БОНУС ГЛАВЫ: +${br.clearBonus + br.livesBonus + br.timeBonus} (×${br.multiplier})`, 2600);
+    this.hud.banner(tr("ЭПИЗОД 3 ПРОЙДЕН!"));
+    this.hud.toast(tr("БОНУС ГЛАВЫ: +__RS0__ (×__RS1__)", br.clearBonus + br.livesBonus + br.timeBonus, br.multiplier), 2600);
     this.time.delayedCall(2800, () => {
       if (!this.sys.isActive()) return;
       this.scene.start('Results');
@@ -522,10 +523,10 @@ export class JungleScene extends Phaser.Scene {
     this.paused = !this.paused;
     if (this.paused) {
       this.physics.pause();
-      this.hud.toast('ПАУЗА', 999999);
+      this.hud.toast(tr("ПАУЗА"), 999999);
     } else {
       this.physics.resume();
-      this.hud.toast('ПОЕХАЛИ!', 900);
+      this.hud.toast(tr("ПОЕХАЛИ!"), 900);
     }
   }
 }

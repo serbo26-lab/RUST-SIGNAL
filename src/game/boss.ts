@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { GROUND_Y, WORLD_W, shake, addScaledScore, scorePopup, rand, diff } from './core';
 import { alignActorFeet, findClearGroundX, resolveSolidOverlap } from './world-rules';
@@ -76,7 +77,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         .setOrigin(0, 0).setDepth(44).setBlendMode(Phaser.BlendModes.ADD);
       this.weakHalo = scene.add.circle(x - 24, y - 144, 24, 0xff5a6a, 0)
         .setStrokeStyle(2, 0x5df2e6, 0.8).setDepth(47).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
-      this.weakLabel = scene.add.text(x - 24, y - 180, 'ПЕРЕГРЕВ x2!', {
+      this.weakLabel = scene.add.text(x - 24, y - 180, tr("ПЕРЕГРЕВ x2!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ffe875', stroke: '#121822', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95).setVisible(false);
@@ -88,8 +89,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (!scene?.traversal?.addOneWayDeck) return;
     const minL = Math.max(WORLD_W - 920, this.anchorX - 420);
     scene.traversal.addJumpPad(Math.max(minL + 30, this.anchorX - 365), GROUND_Y + 35, -875);
-    scene.traversal.addOneWayDeck(Math.max(minL + 75, this.anchorX - 310), GROUND_Y - 62, 175, 'ТРАП КРАНА');
-    scene.traversal.addOneWayDeck(Math.max(minL + 135, this.anchorX - 245), GROUND_Y - 128, 165, 'НА КАБИНУ');
+    scene.traversal.addOneWayDeck(Math.max(minL + 75, this.anchorX - 310), GROUND_Y - 62, 175, tr("ТРАП КРАНА"));
+    scene.traversal.addOneWayDeck(Math.max(minL + 135, this.anchorX - 245), GROUND_Y - 128, 165, tr("НА КАБИНУ"));
   }
 
   triggerOverheat(bonusDmg: number, durationMs = 4000) {
@@ -99,7 +100,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.tLastAttack = Math.max(this.tLastAttack, S.time.now - 300);
     S.fx?.signalGlitch?.(this.x - 24, this.y - 144);
     S.fx?.bigBoom?.(this.x - 24, this.y - 144, 1.15);
-    scorePopup(S, this.x - 36, this.y - 185, 'ПЕРЕХВАТ! УЯЗВИМ x2.5', '#ffe875');
+    scorePopup(S, this.x - 36, this.y - 185, tr("ПЕРЕХВАТ! УЯЗВИМ x2.5"), '#ffe875');
     this.takeDamage(bonusDmg);
   }
 
@@ -124,7 +125,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.phase = 2;
     if (this.scene.textures.exists('boss_phase2')) this.setTexture('boss_phase2');
     const S = this.scene as any;
-    S.hud?.banner?.('СИГНАЛ ВТОРГСЯ В МЕХАНИЗМ КРАНА');
+    S.hud?.banner?.(tr("СИГНАЛ ВТОРГСЯ В МЕХАНИЗМ КРАНА"));
     S.radio?.say?.('weiss_phase2');
     S.fx?.signalGlitch?.(this.x - 60, this.y - 150);
     S.fx?.debris?.(this.x, this.y - 170, 18, [0xa8fff0, 0xff6c59, 0x536b73]);
@@ -139,8 +140,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   private enterOverdrive() {
     this.overdrive = true;
     const S = this.scene as any;
-    S.hud?.banner?.('КРАН: ПЕРЕГРУЗКА ПРИВОДА!');
-    S.hud?.toast?.('Кабина дымит! Поднимайся на мостик и добивай!', 3000);
+    S.hud?.banner?.(tr("КРАН: ПЕРЕГРУЗКА ПРИВОДА!"));
+    S.hud?.toast?.(tr("Кабина дымит! Поднимайся на мостик и добивай!"), 3000);
     this.exposedUntil = S.time.now + 99999;
     S.fx?.signalGlitch?.(this.x - 24, this.y - 150);
     SFX.play('boss_roar', 0.9);
@@ -203,7 +204,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       warnMs: 920,
       sweepMs: 740,
       color: 0x4fe8ff,
-      label: '⚡ РАЗРЯД ПО ПАЛУБЕ — НА МОСТИК!',
+      label: tr("⚡ РАЗРЯД ПО ПАЛУБЕ — НА МОСТИК!"),
       isAliveFn: () => this.alive,
     });
   }
@@ -220,7 +221,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       hp: 3,
       texKey: S.textures.exists('prop_barrel') ? 'prop_barrel' : 'rem_container',
       tint: 0xffaa44,
-      label: 'СБЕЙ ГРУЗ!',
+      label: tr("СБЕЙ ГРУЗ!"),
       onIntercepted: (ix, iy) => {
         S.weapons?.explode?.(ix, iy, 95, 4, false);
         addScaledScore(S, 350);
@@ -270,7 +271,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         SFX.play('shot_mg', 0.5);
       });
     }
-    S.hud?.toast?.('ЗАЛП! Уходи с линии!');
+    S.hud?.toast?.(tr("ЗАЛП! Уходи с линии!"));
   }
 
   swingHook(playerX: number) {
@@ -347,7 +348,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.weakLabel?.destroy();
     S.fx?.debris?.(this.x, this.y - 155, 28, [0xff6a50, 0xaeb8bb, 0xa67041]);
     SFX.play('boss_roar', 1);
-    S.hud?.banner?.('БОСС УНИЧТОЖЕН');
+    S.hud?.banner?.(tr("БОСС УНИЧТОЖЕН"));
     const bossPts = addScaledScore(S, 1500);
     scorePopup(S, this.x - 40, this.y - 200, `+${bossPts}`, '#ffd24a');
     // staged destruction cascade
@@ -419,7 +420,7 @@ export class TankSystem {
       this.shadow = S.add.ellipse(safeX, GROUND_Y + 34, 72, 11, 0x05080d, 0.52).setDepth(39);
       this.headlight = S.add.triangle(safeX + 34, t.y - 6, 0, 0, 140, -26, 140, 28, 0xffe49e, 0.14)
         .setOrigin(0, 0).setDepth(46).setBlendMode(Phaser.BlendModes.ADD);
-      this.prompt = S.add.text(safeX, t.y - 60, '[E] СЕСТЬ В ТАНК', {
+      this.prompt = S.add.text(safeX, t.y - 60, tr("[E] СЕСТЬ В ТАНК"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ffe294', stroke: '#0c121b', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(92);
@@ -427,11 +428,11 @@ export class TankSystem {
         .setStrokeStyle(1, 0x456275).setDepth(91);
       this.hpBar = S.add.rectangle(safeX - 32, t.y - 31, 64, 6, 0x8ae068, 1)
         .setOrigin(0, 0.5).setDepth(92);
-      this.hpText = S.add.text(safeX, t.y - 43, `РС-7 ${this.hp}/${this.hpMax}`, {
+      this.hpText = S.add.text(safeX, t.y - 43, tr("РС-7 __RS0__/__RS1__", this.hp, this.hpMax), {
         fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold',
         color: '#d8ffd0', stroke: '#091018', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(92);
-      this.criticalCue = S.add.text(safeX, t.y - 60, '⚠ БРОНЯ КРИТИЧЕСКАЯ — [E] ВЫЙТИ!', {
+      this.criticalCue = S.add.text(safeX, t.y - 60, tr("⚠ БРОНЯ КРИТИЧЕСКАЯ — [E] ВЫЙТИ!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ff6f5c', stroke: '#140608', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(94).setVisible(false);
@@ -445,7 +446,7 @@ export class TankSystem {
       this.hpText?.destroy();
       this.criticalCue?.destroy();
     });
-    S.hud?.toast?.('Броневик РС-7 «Кувалда» на пирсе! Жми [E], чтобы залезть');
+    S.hud?.toast?.(tr("Броневик РС-7 «Кувалда» на пирсе! Жми [E], чтобы залезть"));
   }
 
   board(player: any): boolean {
@@ -466,7 +467,7 @@ export class TankSystem {
     this.tank.setData('mounted', true);
     this.prompt?.setVisible(false);
     SFX.play('pickup');
-    this.scene.hud?.flashWeapon?.('РС-7 «КУВАЛДА»');
+    this.scene.hud?.flashWeapon?.(tr("РС-7 «КУВАЛДА»"));
     this.scene.radio?.say?.('boatswain_tank');
     return true;
   }
@@ -523,7 +524,7 @@ export class TankSystem {
       .setDisplaySize(Math.max(2, 64 * frac), 6)
       .setFillStyle(frac > 0.5 ? 0x8ae068 : frac > 0.34 ? 0xffbf4d : 0xff5447);
     this.hpText?.setVisible(showHp).setPosition(t.x, barY - 12)
-      .setText(`РС-7 ${Math.max(0, Math.ceil(this.hp))}/${this.hpMax}`)
+      .setText(tr("РС-7 __RS0__/__RS1__", Math.max(0, Math.ceil(this.hp)), this.hpMax))
       .setColor(frac <= 0.34 ? '#ff8f82' : '#d8ffd0');
 
     const isCritical = this.active && this.hp > 0 && frac <= 0.35;
@@ -605,7 +606,7 @@ export class TankSystem {
     if (this.hp > 0 && this.hp <= Math.max(4, Math.floor(this.hpMax * 0.35)) && !this.criticalWarned) {
       this.criticalWarned = true;
       SFX.play('alarm', 0.55);
-      this.scene.hud?.toast?.('⚠ БРОНЯ НА ИСХОДЕ — ЖМИ [E] И ВЫПРЫГИВАЙ!', 2600);
+      this.scene.hud?.toast?.(tr("⚠ БРОНЯ НА ИСХОДЕ — ЖМИ [E] И ВЫПРЫГИВАЙ!"), 2600);
     }
     if (this.hp <= 0) {
       const S = this.scene;
@@ -623,7 +624,7 @@ export class TankSystem {
       resolveSolidOverlap(p, S);
       p.invulnUntil = S.time.now + 1500;
       this.tank.destroy(); this.tank = null; this.active = false;
-      S.hud?.toast?.('ТАНК УНИЧТОЖЕН!');
+      S.hud?.toast?.(tr("ТАНК УНИЧТОЖЕН!"));
       S.radio?.say?.('boatswain_sad');
     }
   }

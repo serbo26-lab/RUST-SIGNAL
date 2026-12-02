@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import type { DifficultyId, EpisodeId } from './core';
 import type { LeaderboardEntry } from './leaderboard';
 
@@ -40,8 +41,8 @@ async function requestJson<T>(route: string, options: RequestInit = {}): Promise
   });
   let body: any;
   try { body = await response.json(); }
-  catch { throw new Error('Сервер рекордов не отвечает'); }
-  if (!response.ok) throw new Error(typeof body?.error === 'string' ? body.error : 'Ошибка сервера рекордов');
+  catch { throw new Error(tr("Сервер рекордов не отвечает")); }
+  if (!response.ok) throw new Error(typeof body?.error === 'string' ? tr(body.error) : tr("Ошибка сервера рекордов"));
   return body as T;
 }
 
@@ -58,12 +59,12 @@ async function ensurePlayerToken(): Promise<string> {
     identityPromise = requestJson<{playerToken:string}>('/players', {
       method: 'POST', body: '{}',
     }).then(result => {
-      if (!/^[A-Za-z0-9_-]{43}$/.test(result.playerToken)) throw new Error('Неверный ключ игрока');
+      if (!/^[A-Za-z0-9_-]{43}$/.test(result.playerToken)) throw new Error(tr("Неверный ключ игрока"));
       // Refuse to create an unrememberable account: identity would be lost on reload.
       try {
         globalThis.localStorage?.setItem(PLAYER_KEY_STORAGE, result.playerToken);
-        if (storedPlayerToken() !== result.playerToken) throw new Error('Хранилище отключено');
-      } catch { throw new Error('Разрешите сохранение данных сайта в браузере для постоянного профиля'); }
+        if (storedPlayerToken() !== result.playerToken) throw new Error(tr("Хранилище отключено"));
+      } catch { throw new Error(tr("Разрешите сохранение данных сайта в браузере для постоянного профиля")); }
       return result.playerToken;
     }).finally(() => { identityPromise = null; });
   }
@@ -120,10 +121,10 @@ export async function submitOnlineScore(input: {
   const session = currentSession;
   if (!session || session.episode !== input.episode
       || session.difficulty !== input.difficulty || session.character !== input.character)
-    throw new Error('Попытка устарела. Перезапусти миссию и попробуй снова.');
+    throw new Error(tr("Попытка устарела. Перезапусти миссию и попробуй снова."));
   let ticket: Ticket;
   try { ticket = await session.token; }
-  catch { throw new Error('В начале миссии не было связи с сервером. Счёт сохранён только локально.'); }
+  catch { throw new Error(tr("В начале миссии не было связи с сервером. Счёт сохранён только локально.")); }
   const result = await requestJson<OnlineSubmission>('/leaderboard', {
     method: 'POST',
     body: JSON.stringify({ ...input, token: ticket.token, playerToken: ticket.playerToken }),

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 /**
  * Reusable interactive boss-fight systems shared across all 4 episodes:
  *  - BossShieldNodes: breakable ground/perched pylons or bio-nodes shielding the boss.
@@ -131,7 +132,7 @@ export class BossShieldNodes {
       S.fx?.bigBoom?.(x, y, 0.75);
       S.fx?.debris?.(x, y, 10, [entry.spec.color, entry.spec.trimColor, 0xffffff]);
       const pts = addScaledScore(S, 300);
-      scorePopup(S, x, y - 22, `+${pts} УЗЕЛ СБИТ!`, '#7ef2ff');
+      scorePopup(S, x, y - 22, tr("+__RS0__ УЗЕЛ СБИТ!", pts), '#7ef2ff');
       if (this.activeCount === 0) {
         this.activeUntilRespawn = (S.time?.now ?? 0) + 14500;
         this.onAllDestroyed?.();
