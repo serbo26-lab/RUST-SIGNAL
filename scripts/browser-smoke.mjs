@@ -317,8 +317,11 @@ try {
 
   // Episode-1 gameplay extensions: test an actual physics pickup, remaining
   // intel rewards, warned enemy attack windups and both scripted setpieces.
+  await page.bringToFront();
   await page.goto(url);
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Menu'), null, { timeout: 25000 });
+  // Menu activation precedes the input lockout ending; match initial boot.
+  await page.waitForTimeout(850);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Level'), null, { timeout: 15000 });
   const cacheSetup = await page.evaluate(() => {
@@ -386,6 +389,7 @@ try {
   // Fresh level: earlier combat may have scheduled a pending legitimate game-over.
   await page.goto(url);
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Menu'), null, { timeout: 25000 });
+  await page.waitForTimeout(850);
   await page.keyboard.press('w'); // select rookie difficulty for this boss-only test
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Level'), null, { timeout: 15000 });
