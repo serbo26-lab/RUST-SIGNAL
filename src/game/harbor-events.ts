@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { GROUND_Y, WORLD_W, VIEW_W, VIEW_H, addScaledScore, scorePopup, rand, run } from './core';
 import { SFX } from './audio';
@@ -6,9 +7,9 @@ import type { LevelScene } from './level';
 
 /** Accessible upper routes reward players willing to explore rather than run right. */
 export const INTEL_CACHES = [
-  { id: 'harbor-ledger', x: 1500, y: 363, label: 'МАНИФЕСТ' },
-  { id: 'hidden-frequency', x: 2690, y: 363, label: 'ЧАСТОТА' },
-  { id: 'crane-orders', x: 4305, y: 363, label: 'ПРИКАЗ' },
+  { id: 'harbor-ledger', x: 1500, y: 363, label: tr("МАНИФЕСТ") },
+  { id: 'hidden-frequency', x: 2690, y: 363, label: tr("ЧАСТОТА") },
+  { id: 'crane-orders', x: 4305, y: 363, label: tr("ПРИКАЗ") },
 ] as const;
 
 export const INTEL_COUNT = INTEL_CACHES.length;
@@ -42,7 +43,7 @@ export class HarborDirector {
       icon.setDepth(95).setScale(hasProp ? 1.05 : 1.4);
       (icon.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setImmovable(true).setSize(22, 22);
       if (!hasProp) icon.play('orb_pulse');
-      const caption = this.scene.add.text(cache.x, cache.y - 28, '◇ КОД МАЯКА', {
+      const caption = this.scene.add.text(cache.x, cache.y - 28, tr("◇ КОД МАЯКА"), {
         fontFamily: 'monospace', fontSize: '11px', color: '#96fff0',
         stroke: '#091922', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95);
@@ -67,26 +68,26 @@ export class HarborDirector {
     const id = String(item.getData('intelId') ?? '');
     if (!id || this.collectedIds.has(id)) return false;
     this.collectedIds.add(id);
-    const label = String(item.getData('label') ?? 'РАЗВЕДДАННЫЕ');
+    const label = String(item.getData('label') ?? tr("РАЗВЕДДАННЫЕ"));
     const x = item.x, y = item.y;
     item.destroy();
     run.intel = Math.min(INTEL_COUNT, this.collectedIds.size);
     this.scene.registry.set('intel', run.intel);
     const bonus = addScaledScore(this.scene, 500);
-    scorePopup(this.scene, x, y - 23, '+' + bonus + ' СЕКРЕТ!', '#96fff0');
+    scorePopup(this.scene, x, y - 23, '+' + bonus + tr(" СЕКРЕТ!"), '#96fff0');
     this.scene.player.grenades = Math.min(8, this.scene.player.grenades + 1);
     if (this.scene.player.weapon !== 'pistol') {
       this.scene.player.ammo = Math.min(this.scene.player.ammo + 35, 999);
     }
-    this.scene.hud.toast('ПЕРЕХВАТ: ' + label + '  ·  ' + run.intel + '/' + INTEL_COUNT, 2300);
+    this.scene.hud.toast(tr("ПЕРЕХВАТ: ") + label + '  ·  ' + run.intel + '/' + INTEL_COUNT, 2300);
     this.scene.fx.signalGlitch(x, y);
     SFX.play('pickup', 0.85);
     if (run.intel === INTEL_COUNT) {
       this.scene.time.delayedCall(900, () => {
         if (!this.scene.finished && this.scene.sys.isActive()) {
           const allPts = addScaledScore(this.scene, 2000);
-          scorePopup(this.scene, this.scene.player.x, this.scene.player.y - 40, `+${allPts} ВСЕ КОДЫ!`, '#96fff0');
-          this.scene.hud.banner('ВСЕ КОДЫ МАЯКА СОБРАНЫ!');
+          scorePopup(this.scene, this.scene.player.x, this.scene.player.y - 40, tr("+__RS0__ ВСЕ КОДЫ!", allPts), '#96fff0');
+          this.scene.hud.banner(tr("ВСЕ КОДЫ МАЯКА СОБРАНЫ!"));
         }
       });
     }
@@ -98,7 +99,7 @@ export class HarborDirector {
   startCargoAmbush() {
     if (this.cargoStarted || this.scene.finished) return;
     this.cargoStarted = true;
-    this.scene.hud.banner('ВНИМАНИЕ! ГРУЗ НАД ПРИЧАЛОМ');
+    this.scene.hud.banner(tr("ВНИМАНИЕ! ГРУЗ НАД ПРИЧАЛОМ"));
     SFX.play('alarm', 0.65);
     for (let n = 0; n < 3; n++) {
       this.scene.time.delayedCall(n * 1150, () => {
@@ -114,7 +115,7 @@ export class HarborDirector {
     const s = this.scene;
     const landY = Math.min(GROUND_Y - 5, findSurfaceTopAtX(s, worldX, GROUND_Y + 35) - 22);
     const mark = s.add.rectangle(worldX, landY + 28, 100, 8, 0xffc253, 0.75).setDepth(93);
-    const warning = s.add.text(worldX, landY - 73, '▼ ОПАСНО', {
+    const warning = s.add.text(worldX, landY - 73, tr("▼ ОПАСНО"), {
       fontFamily: 'monospace', fontSize: '13px', color: '#ffcf76',
       stroke: '#14151c', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(100);
@@ -148,7 +149,7 @@ export class HarborDirector {
   startSignalSurge() {
     if (this.signalStarted || this.scene.finished) return;
     this.signalStarted = true;
-    this.scene.hud.banner('СИГНАЛ ЗАХВАТИЛ ТЕХНИКУ НА ПРИЧАЛЕ');
+    this.scene.hud.banner(tr("СИГНАЛ ЗАХВАТИЛ ТЕХНИКУ НА ПРИЧАЛЕ"));
     SFX.play('signal', 0.7);
     const s = this.scene;
     const veil = s.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x67f7f0, 0.14)
@@ -163,7 +164,7 @@ export class HarborDirector {
       s.fx.signalGlitch(center, GROUND_Y - 95);
       s.spawnEnemyAt('spider', center - 70, 120);
       s.spawnEnemyAt('drone', center + 115, GROUND_Y - 100);
-      s.hud.toast('ЗАСАДА! СБЕЙ ДРОНА!', 1950);
+      s.hud.toast(tr("ЗАСАДА! СБЕЙ ДРОНА!"), 1950);
     });
     s.time.delayedCall(1800, () => {
       if (!s.sys.isActive() || s.finished) return;

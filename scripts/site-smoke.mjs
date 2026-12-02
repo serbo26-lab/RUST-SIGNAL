@@ -75,6 +75,10 @@ try {
   assert(desktop.menu && desktop.canvas === 1 && desktop.loaderGone
     && desktop.images >= 35 && desktop.viewport > 900,
     'Published site failed to start on desktop: ' + JSON.stringify(desktop));
+  await page.waitForFunction(() => {
+    const menu = window.__RS_GAME__.scene.getScene('Menu');
+    return menu.time.now - menu.startAt >= 500;
+  });
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Level'), null, {timeout: 18000});
   assert.equal(errors.length, 0, 'Production browser errors: ' + errors.join('\n'));
@@ -118,6 +122,65 @@ try {
     && encyclopediaMobile.decoded === 7
     && encyclopediaMobile.width <= encyclopediaMobile.viewport + 1,
     'Encyclopedia mobile thumbnails broken: ' + JSON.stringify(encyclopediaMobile));
+
+
+  // Both languages share the player profile and game data, but have their own URLs.
+  const english = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  english.on('pageerror', e => errors.push(String(e.stack || e)));
+  // Deterministic API response for the DOM widget; real SQLite/API integration is tested separately.
+  await english.route('**/api/leaderboard?*', route => route.fulfill({ json: { entries: [] } }));
+  await english.goto(origin, {waitUntil:'domcontentloaded'});
+  await english.evaluate(() => {
+    localStorage.setItem('rs_best', '12345');
+    localStorage.setItem('rs_episode2_unlocked', '1');
+  });
+  await english.locator('[data-rs-language="en"]').click();
+  await english.waitForURL(origin + 'en/');
+  assert.equal(await english.locator('html').getAttribute('lang'), 'en');
+  assert.match(await english.locator('h1').innerText(), /signal/i);
+  assert.equal(await english.evaluate(() => localStorage.getItem('rs_best')), '12345');
+  assert.equal(await english.evaluate(() => localStorage.getItem('rs_episode2_unlocked')), '1');
+  const emptyLink = english.locator('[role="tabpanel"]:visible .lb-empty-link');
+  await emptyLink.waitFor({state:'visible'});
+  assert.equal(await emptyLink.getAttribute('href'), '/en/play/');
+  assert.equal(await emptyLink.innerText(), 'Open mission →');
+  await english.locator('#rs-lb-scope').selectOption('campaign');
+  await english.waitForFunction(() => document.querySelector('[role="tabpanel"]:not([hidden]) .lb-empty p')?.textContent?.toLowerCase().includes('mission'));
+  await english.locator('a[href="/en/episodes/"]').first().click();
+  await english.waitForURL(origin + 'en/episodes/');
+  assert(await english.locator('a[href="/en/play/"]').first().isVisible(), 'English Play link missing');
+  await english.goto(origin + 'en/play/?renderer=canvas', {waitUntil:'domcontentloaded'});
+  await english.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Menu'), null, {timeout: 25000});
+  const menuTexts = await english.evaluate(() => window.__RS_GAME__.scene.getScene('Menu').children.list
+    .filter(x => x.type === 'Text').map(x => x.text));
+  assert(menuTexts.includes('RUST SIGNAL') && menuTexts.some(t => t.startsWith('MISSION:')), 'English game menu missing');
+  assert(menuTexts.includes('BEST: 12345'), 'Saved score not loaded in English game');
+  assert(!menuTexts.some(t => /[А-Яа-яЁё]/.test(t)), 'Cyrillic text in English game menu');
+  await english.waitForFunction(() => {
+    const menu = window.__RS_GAME__.scene.getScene('Menu');
+    return menu.time.now - menu.startAt >= 500;
+  });
+  await english.keyboard.press('Enter');
+  await english.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Level'), null, {timeout:18000});
+  const levelTexts = await english.evaluate(() => window.__RS_GAME__.scene.getScene('Level').children.list
+    .filter(x => x.type === 'Text').map(x => x.text));
+  assert(!levelTexts.some(t => /[А-Яа-яЁё]/.test(t)), 'Cyrillic text in English game HUD');
+  english.once('dialog', dialog => dialog.dismiss());
+  await english.locator('[data-rs-language="ru"]').click();
+  assert(english.url().includes('/en/play/'), 'Cancelling language switch interrupted the mission');
+  english.once('dialog', dialog => dialog.accept());
+  await english.locator('[data-rs-language="ru"]').click();
+  await english.waitForURL(origin + 'play/?renderer=canvas');
+  await english.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Menu'), null, {timeout:25000});
+  assert.equal(await english.locator('html').getAttribute('lang'), 'ru');
+  assert.equal(await english.evaluate(() => localStorage.getItem('rs_language')), 'ru');
+  assert.equal(await english.evaluate(() => localStorage.getItem('rs_best')), '12345');
+  assert.equal(await english.evaluate(() => localStorage.getItem('rs_episode2_unlocked')), '1');
+  await mobile.goto(origin + 'en/encyclopedia/enemies/', {waitUntil:'load'});
+  assert.equal(await mobile.locator('html').getAttribute('lang'), 'en');
+  assert(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'English mobile page overflow');
+  assert(await mobile.locator('[data-rs-language="ru"]').isVisible(), 'Language switch missing on mobile');
+  console.log('PASS: English site, game menu, HUD, language switching, confirmation and mobile layout');
 
   assert.equal(errors.length, 0, 'Production site errors: ' + errors.join('\n'));
   console.log('PASS: production dist/play/index.html, assets, real desktop+mobile Chromium and game start');

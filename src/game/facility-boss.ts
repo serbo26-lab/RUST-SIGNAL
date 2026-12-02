@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { diff, GROUND_Y, WORLD_W, rand, shake, addScaledScore, scorePopup } from './core';
 import { SFX } from './audio';
@@ -45,7 +46,7 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
       const bypass = ((scene as any).terminalsHacked ?? 0) >= 2;
       this.shieldRing = scene.add.circle(x - 6, this.y - 6, 114, 0x52dce8, 0.05)
         .setStrokeStyle(2.5, 0x62f5ff, 0.72).setDepth(68).setBlendMode(Phaser.BlendModes.ADD).setVisible(!bypass);
-      this.weakTag = scene.add.text(x - 10, this.y - 125, 'ПЕРЕГРУЗКА ЯДРА x2.2!', {
+      this.weakTag = scene.add.text(x - 10, this.y - 125, tr("ПЕРЕГРУЗКА ЯДРА x2.2!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ff9ec2', stroke: '#160d1c', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95).setVisible(false);
@@ -61,14 +62,14 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
     if (!scene?.traversal?.addOneWayDeck) return;
     const minL = Math.max(WORLD_W - 920, this.anchorX - 420);
     scene.traversal.addJumpPad(Math.max(minL + 26, this.anchorX - 385), GROUND_Y + 35, -865);
-    scene.traversal.addOneWayDeck(Math.max(minL + 80, this.anchorX - 355), GROUND_Y - 122, 225, 'ГАЛЕРЕЯ РЕАКТОРА');
+    scene.traversal.addOneWayDeck(Math.max(minL + 80, this.anchorX - 355), GROUND_Y - 122, 225, tr("ГАЛЕРЕЯ РЕАКТОРА"));
 
     this.nodes = new BossShieldNodes(scene, this, () => {
       if (!this.alive) return;
       this.exposedUntil = Math.max(this.exposedUntil, scene.time.now + 4500);
       this.nextAttack = Math.max(this.nextAttack, scene.time.now + 950);
       sGlitch(scene, this.x, this.y);
-      scorePopup(scene, this.x - 15, this.y - 125, 'ПИЛОНЫ СБИТЫ! x2.2', '#8ef4ff');
+      scorePopup(scene, this.x - 15, this.y - 125, tr("ПИЛОНЫ СБИТЫ! x2.2"), '#8ef4ff');
       this.takeDamage(9);
     });
     this.spawnPylons(4);
@@ -76,8 +77,8 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
 
   private spawnPylons(pylonHp = 4) {
     this.nodes?.spawnWave([
-      { offsetX: -36, offsetY: -12, orbitRadius: 96, orbitSpeed: 1.45, orbitPhase: 0, hp: pylonHp, color: 0x1b4560, trimColor: 0x4fe8ff, label: 'СБЕЙ ОРБИТ. ПИЛОНЫ!' },
-      { offsetX: -36, offsetY: -12, orbitRadius: 96, orbitSpeed: 1.45, orbitPhase: Math.PI, hp: pylonHp, color: 0x1b4560, trimColor: 0x4fe8ff, label: 'СБЕЙ ОРБИТ. ПИЛОНЫ!' },
+      { offsetX: -36, offsetY: -12, orbitRadius: 96, orbitSpeed: 1.45, orbitPhase: 0, hp: pylonHp, color: 0x1b4560, trimColor: 0x4fe8ff, label: tr("СБЕЙ ОРБИТ. ПИЛОНЫ!") },
+      { offsetX: -36, offsetY: -12, orbitRadius: 96, orbitSpeed: 1.45, orbitPhase: Math.PI, hp: pylonHp, color: 0x1b4560, trimColor: 0x4fe8ff, label: tr("СБЕЙ ОРБИТ. ПИЛОНЫ!") },
     ]);
   }
 
@@ -103,7 +104,7 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
       this.setTexture('fz_core2');
       this.coreGlow?.setFillStyle(0xff528e, 0.25);
       this.nextAttack = this.scene.time.now + 1800;
-      S.hud?.banner?.('ПРОТОКОЛ НУЛЬ: ВТОРАЯ ФАЗА');
+      S.hud?.banner?.(tr("ПРОТОКОЛ НУЛЬ: ВТОРАЯ ФАЗА"));
       sGlitch(S, this.x, this.y);
       S.fx?.debris?.(this.x, this.y, 18, [0x6efde5, 0xf86b9f, 0x8ea6b0]);
       shake(this.scene, 320, .015);
@@ -113,8 +114,8 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
     if (this.phase === 2 && !this.overdrive && this.hp <= this.hpMax * 0.25) {
       this.overdrive = true;
       this.exposedUntil = now + 99999;
-      S.hud?.banner?.('РЕАКТОР «НУЛЬ»: ПОТЕРЯ КОНТРОЛЯ!');
-      S.hud?.toast?.('Броня реактора сорвана — жми в самое ядро!', 3000);
+      S.hud?.banner?.(tr("РЕАКТОР «НУЛЬ»: ПОТЕРЯ КОНТРОЛЯ!"));
+      S.hud?.toast?.(tr("Броня реактора сорвана — жми в самое ядро!"), 3000);
       SFX.play('boss_roar', 0.95);
     }
   }
@@ -155,7 +156,7 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
         warnMs: 900,
         sweepMs: 680,
         color: 0x4fe8ff,
-        label: '⚡ НИЖНИЙ ЭМИ — НА ГАЛЕРЕЮ!',
+        label: tr("⚡ НИЖНИЙ ЭМИ — НА ГАЛЕРЕЮ!"),
         isAliveFn: () => this.alive,
       });
     } else if (mod === 1 && this.phase === 2) {
@@ -168,7 +169,7 @@ export class FacilityCore extends Phaser.Physics.Arcade.Sprite {
         warnMs: 900,
         sweepMs: 700,
         color: 0xff4f94,
-        label: '⚠ ВЕРХНИЙ СКАНЕР — ВНИЗ (S+SPACE)!',
+        label: tr("⚠ ВЕРХНИЙ СКАНЕР — ВНИЗ (S+SPACE)!"),
         isAliveFn: () => this.alive,
       });
     } else if (mod === 2) {

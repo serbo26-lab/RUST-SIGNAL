@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 /**
  * Multi-tier traversal, crane booms, moving hoists, bounce pads, ziplines,
  * hanging cargo hazards and parachute/rappel drop-ins shared by all 4 episodes.
@@ -435,7 +436,7 @@ export class StageTraversal {
 
     // Walkable mid-level access deck on the tower & upper crane boom catwalk
     this.addOneWayDeck(tX - 64, midY, 128);
-    this.addOneWayDeck(opts.boomX, boomY, opts.boomW, opts.label ?? 'СТРЕЛА КРАНА');
+    this.addOneWayDeck(opts.boomX, boomY, opts.boomW, opts.label ?? tr("СТРЕЛА КРАНА"));
   }
 
   /** Moving cargo hoist / elevator between (x0,y0) and (x1,y1) with endpoint dwell. */
@@ -614,7 +615,7 @@ export class StageTraversal {
     S.weapons?.explode?.(x, y, 130, 8, true);
     S.fx?.debris?.(x, y, 14, [0xc8783a, 0x3b4856, 0xffcf60]);
     const cargoPts = addScaledScore(S, 250);
-    scorePopup(S, x, y - 28, `+${cargoPts} ГРУЗ!`, '#ffd26b');
+    scorePopup(S, x, y - 28, tr("+__RS0__ ГРУЗ!", cargoPts), '#ffd26b');
   }
 
   /** Bonus weapon/life/score cache perched on upper crane booms, canopies, or mezzanines. */
@@ -650,20 +651,20 @@ export class StageTraversal {
       const basePts = addScaledScore(S, 250);
       if (reward === 'life') {
         run.lives = Math.min(5, run.lives + 1);
-        S.hud?.toast?.('ТРОФЕЙ НА ВЫСОТЕ: +1 ЖИЗНЬ');
+        S.hud?.toast?.(tr("ТРОФЕЙ НА ВЫСОТЕ: +1 ЖИЗНЬ"));
       } else if (reward === 'intel') {
         run.intel = (run.intel ?? 0) + 1;
         const extra = addScaledScore(S, 350);
-        S.hud?.toast?.(`СЕКРЕТНЫЙ КОНТЕЙНЕР (+${basePts + extra})`);
+        S.hud?.toast?.(tr("СЕКРЕТНЫЙ КОНТЕЙНЕР (+__RS0__)", basePts + extra));
       } else {
         S.player?.giveWeapon?.(reward);
-        S.hud?.toast?.('ВЕРХНИЙ ТАЙНИК: БОЕЗАПАС ПОПОЛНЕН');
+        S.hud?.toast?.(tr("ВЕРХНИЙ ТАЙНИК: БОЕЗАПАС ПОПОЛНЕН"));
       }
     });
   }
 
   /** Animated parachute/drop-cable enemy arrival onto upper booms or ground! */
-  spawnDropIn(kind: string, targetX: number, label = '▼ ДЕСАНТ') {
+  spawnDropIn(kind: string, targetX: number, label = tr("▼ ДЕСАНТ")) {
     const S = this.scene;
     if (!S.spawnEnemyAt) return null;
     const x = safeEnemySpawnX(S, targetX);
@@ -758,7 +759,7 @@ export class StageTraversal {
     // 2. First-time upper-deck drop-through hint
     if (!this.hintShown && hero?.active && hero.body?.blocked?.down && hero.getBottomY?.() < GROUND_Y - 5) {
       this.hintShown = true;
-      scorePopup(this.scene, hero.x, hero.y - 38, 'S + SPACE ↓ спрыгнуть', '#9ae6ff');
+      scorePopup(this.scene, hero.x, hero.y - 38, tr("S + SPACE ↓ спрыгнуть"), '#9ae6ff');
     }
 
     // 3. Jump pads (Hero + pursuing ground enemies)
@@ -826,7 +827,7 @@ export class StageTraversal {
             SFX.play('metal', 0.8);
             if (!this.zipHintShown) {
               this.zipHintShown = true;
-              scorePopup(this.scene, hx, hy - 34, 'ТРОС: J огонь · SPACE прыжок', '#7ef2ff');
+              scorePopup(this.scene, hx, hy - 34, tr("ТРОС: J огонь · SPACE прыжок"), '#7ef2ff');
             }
             z.busyUntil = time + 900;
             break;

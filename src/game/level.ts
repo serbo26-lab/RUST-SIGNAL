@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { beginOnlineRun } from './online-leaderboard';
 import {
@@ -204,27 +205,27 @@ export class LevelScene extends Phaser.Scene {
     // Multi-tier Harbor gantry cranes ("стрелы крана"), hoists, jump pads, ziplines & hanging cargo
     this.traversal = new StageTraversal(this, 'harbor');
     // Pier Crane #1: clearly visible early crane boom with pneumatic jump pad, cargo trap & zip exit
-    this.traversal.addCraneStructure({ towerX: 640, boomX: 450, boomW: 410, boomY: GROUND_Y - 128, midDeckY: GROUND_Y - 30, label: 'СТРЕЛА КРАНА #1' });
+    this.traversal.addCraneStructure({ towerX: 640, boomX: 450, boomW: 410, boomY: GROUND_Y - 128, midDeckY: GROUND_Y - 30, label: tr("СТРЕЛА КРАНА #1") });
     this.traversal.addJumpPad(480, GROUND_Y + 35, -875);
     this.traversal.addBonusCache(525, GROUND_Y - 128, 'mg');
     this.traversal.addHangingCargo(825, GROUND_Y - 128, 60);
     this.traversal.addZipLine(860, GROUND_Y - 128, 1130, GROUND_Y - 102);
-    this.traversal.addOneWayDeck(1090, GROUND_Y - 30, 150, 'МОСТИК');
+    this.traversal.addOneWayDeck(1090, GROUND_Y - 30, 150, tr("МОСТИК"));
 
     // Container Unloader Crane #2: vertical cargo hoist + overhead crane trolley into upper signal route
-    this.traversal.addCraneStructure({ towerX: 2150, boomX: 1940, boomW: 480, boomY: GROUND_Y - 134, midDeckY: GROUND_Y - 30, label: 'СТРЕЛА КРАНА #2' });
+    this.traversal.addCraneStructure({ towerX: 2150, boomX: 1940, boomW: 480, boomY: GROUND_Y - 134, midDeckY: GROUND_Y - 30, label: tr("СТРЕЛА КРАНА #2") });
     this.traversal.addMovingLift(1865, GROUND_Y - 10, 1865, GROUND_Y - 132, 92, 3200);
     this.traversal.addBonusCache(2030, GROUND_Y - 134, 'intel');
     this.traversal.addHangingCargo(2310, GROUND_Y - 134, 62);
     this.traversal.addMovingLift(2472, 358, 2545, 358, 76, 2600, 0.25);
 
     // Shipyard Heavy Crane #3: jump pad launch + downhill boom zip onto container deck + pre-boss catwalk
-    this.traversal.addCraneStructure({ towerX: 3760, boomX: 3530, boomW: 450, boomY: GROUND_Y - 128, midDeckY: GROUND_Y - 30, label: 'СТРЕЛА КРАНА #3' });
+    this.traversal.addCraneStructure({ towerX: 3760, boomX: 3530, boomW: 450, boomY: GROUND_Y - 128, midDeckY: GROUND_Y - 30, label: tr("СТРЕЛА КРАНА #3") });
     this.traversal.addJumpPad(3565, GROUND_Y + 35, -870);
     this.traversal.addBonusCache(3635, GROUND_Y - 128, 'laser');
     this.traversal.addHangingCargo(3865, GROUND_Y - 128, 60);
     this.traversal.addZipLine(3980, GROUND_Y - 128, 4215, GROUND_Y - 108);
-    this.traversal.addOneWayDeck(4560, GROUND_Y - 30, 210, 'НАДСТРОЙКА');
+    this.traversal.addOneWayDeck(4560, GROUND_Y - 30, 210, tr("НАДСТРОЙКА"));
 
     this.traversal.bindActor(this.player);
     this.traversal.bindActor(this.enemies as any);
@@ -411,7 +412,7 @@ export class LevelScene extends Phaser.Scene {
   /** «Ржавый сигнал»: an APC sprouts mechanical legs right in front of you. */
   signalEvent_aptTransform(x: number) {
     const S = this;
-    S.hud.banner('СОБЫТИЕ «РЖАВОГО СИГНАЛА»');
+    S.hud.banner(tr("СОБЫТИЕ «РЖАВОГО СИГНАЛА»"));
     SFX.play('signal');
     S.radio.say('signal_event_1');
     const m = S.spawnMachine(x);
@@ -485,7 +486,7 @@ export class LevelScene extends Phaser.Scene {
     this.fx.boom(c.x, c.y, 0.8);
     if (kind === 'life') {
       run.lives = Math.min(5, run.lives + 1);
-      this.hud.toast('+1 ЖИЗНЬ');
+      this.hud.toast(tr("+1 ЖИЗНЬ"));
       addScaledScore(this, 200);
     } else {
       this.player.giveWeapon(kind);
@@ -502,7 +503,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.bossEntered || this.finished) return;
     this.bossEntered = true;
     const S = this;
-    S.hud.banner('ГАВАНЬ ЗАКРЫТА. ИДЁТ «МАЯК-6»');
+    S.hud.banner(tr("ГАВАНЬ ЗАКРЫТА. ИДЁТ «МАЯК-6»"));
     MUSIC.play('boss');
     S.radio.say('boss_intro');
     // gate closes
@@ -550,7 +551,7 @@ export class LevelScene extends Phaser.Scene {
     const elapsedSec = Math.max(1, Math.round((this.activeMs || (this.time.now - this.t0)) / 1000));
     const br = finalizeEpisodeVictory(this, 1, elapsedSec);
     const totalBonus = br.clearBonus + br.livesBonus + br.timeBonus;
-    this.hud.toast(`БОНУС ГЛАВЫ: +${totalBonus} (×${br.multiplier})`, 3200);
+    this.hud.toast(tr("БОНУС ГЛАВЫ: +__RS0__ (×__RS1__)", totalBonus, br.multiplier), 3200);
     this.time.delayedCall(5200, () => {
       recordBest();
       this.registry.set('finalScore', run.score);
@@ -652,7 +653,7 @@ export class LevelScene extends Phaser.Scene {
 
   togglePause() {
     this.paused = !this.paused;
-    if (this.paused) { this.physics.pause(); this.hud.toast('ПАУЗА', 999999); }
-    else { this.physics.resume(); this.hud.toast('ПОЕХАЛИ!', 900); }
+    if (this.paused) { this.physics.pause(); this.hud.toast(tr("ПАУЗА"), 999999); }
+    else { this.physics.resume(); this.hud.toast(tr("ПОЕХАЛИ!"), 900); }
   }
 }

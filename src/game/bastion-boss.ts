@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { diff, GROUND_Y, WORLD_W, rand, shake, addScaledScore, scorePopup } from './core';
 import { SFX } from './audio';
@@ -60,7 +61,7 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
       this.shieldRing = scene.add.circle(x - 8, this.y - 6, 118, 0x76e9ff, 0.06)
         .setStrokeStyle(2.5, 0x76f2ff, 0.75).setDepth(68)
         .setBlendMode(Phaser.BlendModes.ADD).setVisible(!bypassed);
-      this.weakTag = scene.add.text(x - 14, this.y - 126, 'ПЕРЕГРЕВ ЦИТАДЕЛИ x2.2!', {
+      this.weakTag = scene.add.text(x - 14, this.y - 126, tr("ПЕРЕГРЕВ ЦИТАДЕЛИ x2.2!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ffb090', stroke: '#141a24', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95).setVisible(false);
@@ -79,14 +80,14 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
     if (!scene?.traversal?.addOneWayDeck) return;
     const minL = Math.max(WORLD_W - 920, this.anchorX - 420);
     scene.traversal.addJumpPad(Math.max(minL + 26, this.anchorX - 380), GROUND_Y + 35, -865);
-    scene.traversal.addOneWayDeck(Math.max(minL + 84, this.anchorX - 348), GROUND_Y - 124, 224, 'ГАЛЕРЕЯ ОГНЯ');
+    scene.traversal.addOneWayDeck(Math.max(minL + 84, this.anchorX - 348), GROUND_Y - 124, 224, tr("ГАЛЕРЕЯ ОГНЯ"));
 
     this.nodes = new BossShieldNodes(scene, this, () => {
       if (!this.alive) return;
       this.exposedUntil = Math.max(this.exposedUntil, scene.time.now + 4500);
       this.nextAttack = Math.max(this.nextAttack, scene.time.now + 950);
       scene.fx?.bigBoom?.(this.x - 10, this.y - 20, 0.72);
-      scorePopup(scene, this.x - 16, this.y - 126, 'ЩИТЫ СБИТЫ! x2.2', '#8ef4ff');
+      scorePopup(scene, this.x - 16, this.y - 126, tr("ЩИТЫ СБИТЫ! x2.2"), '#8ef4ff');
       this.takeDamage(8);
     });
     this.spawnCoolantNodes(4);
@@ -98,13 +99,13 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
         offsetX: -120, offsetY: -62,
         orbitRadius: 34, orbitSpeed: 1.15, orbitPhase: 0,
         hp: nodeHp, color: 0x18425e, trimColor: 0x76efff,
-        label: 'СБЕЙ КРИО-КОНТУРЫ!',
+        label: tr("СБЕЙ КРИО-КОНТУРЫ!"),
       },
       {
         offsetX: -120, offsetY: 26,
         orbitRadius: 34, orbitSpeed: 1.15, orbitPhase: Math.PI,
         hp: nodeHp, color: 0x18425e, trimColor: 0x76efff,
-        label: 'СБЕЙ КРИО-КОНТУРЫ!',
+        label: tr("СБЕЙ КРИО-КОНТУРЫ!"),
       },
     ]);
   }
@@ -139,7 +140,7 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
       this.phase = 2;
       SFX.play('boss_roar', 0.9);
       shake(this.scene, 8, 280);
-      S.hud?.banner?.('ЦИТАДЕЛЬ-9 — ВТОРАЯ ФАЗА: КРИО-БУРАН!');
+      S.hud?.banner?.(tr("ЦИТАДЕЛЬ-9 — ВТОРАЯ ФАЗА: КРИО-БУРАН!"));
       if (this.usesPackArt && this.scene.textures.get('ep5_boss_citadel').has('f1')) {
         this.setFrame('f1');
       }
@@ -153,7 +154,7 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
       if (this.usesPackArt && this.scene.textures.get('ep5_boss_citadel').has('f2')) {
         this.setFrame('f2');
       }
-      S.hud?.toast?.('РЕАКТОР ЦИТАДЕЛИ КИПИТ — ДОБИВАЙ!', 2500);
+      S.hud?.toast?.(tr("РЕАКТОР ЦИТАДЕЛИ КИПИТ — ДОБИВАЙ!"), 2500);
     }
 
     if (this.hp <= 0) this.die();
@@ -212,13 +213,13 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
           hp: 3,
           texKey: 'bullet_e',
           tint: 0x7ef5ff,
-          label: 'СБЕЙ РАКЕТУ!',
+          label: tr("СБЕЙ РАКЕТУ!"),
           onIntercepted: (ix, iy) => {
             if (!this.alive) return;
             S.fx?.bigBoom?.(ix, iy, 0.85);
             shake(this.scene, 7, 240);
             this.exposedUntil = Math.max(this.exposedUntil, (this.scene.time?.now ?? 0) + 3300);
-            scorePopup(this.scene, ix, iy - 16, 'ПЕРЕХВАТ! ПЕРЕГРЕВ x2.2!', '#92f8ff');
+            scorePopup(this.scene, ix, iy - 16, tr("ПЕРЕХВАТ! ПЕРЕГРЕВ x2.2!"), '#92f8ff');
             this.takeDamage(6);
           },
           onImpact: (ix, iy) => {
@@ -244,7 +245,7 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
         warnMs: 920,
         sweepMs: 760,
         color: upperTier ? 0xff705c : 0x5ee5ff,
-        label: upperTier ? '▲ ОБСТРЕЛ ГАЛЕРЕИ! ВНИЗ (S+SPACE)!' : '▼ КРИО-ЛУЧ ВНИЗ! ПРЫГАЙ / НА МОСТИК!',
+        label: upperTier ? tr("▲ ОБСТРЕЛ ГАЛЕРЕИ! ВНИЗ (S+SPACE)!") : tr("▼ КРИО-ЛУЧ ВНИЗ! ПРЫГАЙ / НА МОСТИК!"),
         isAliveFn: () => this.alive,
       });
     } else {
@@ -268,7 +269,7 @@ export class CitadelBoss extends Phaser.Physics.Arcade.Sprite {
     const S = this.scene as any;
     const bx = this.x, by = this.y;
     const pts = addScaledScore(S, 4200);
-    scorePopup(S, bx - 20, by - 90, `+${pts} ЦИТАДЕЛЬ УНИЧТОЖЕНА!`, '#ffd46b');
+    scorePopup(S, bx - 20, by - 90, tr("+__RS0__ ЦИТАДЕЛЬ УНИЧТОЖЕНА!", pts), '#ffd46b');
 
     for (let i = 0; i < 6; i++) {
       S.time.delayedCall(i * 150, () => {

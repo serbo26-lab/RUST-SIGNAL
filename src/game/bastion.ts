@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { beginOnlineRun } from './online-leaderboard';
 import {
@@ -161,25 +162,25 @@ export class BastionScene extends Phaser.Scene {
     // Multi-tier Arctic Bastion traversal decks, jump pads, lifts & ziplines
     this.traversal = new StageTraversal(this, 'bastion');
     this.traversal.addJumpPad(516, GROUND_Y + 35, -885);
-    this.traversal.addOneWayDeck(560, GROUND_Y - 134, 340, 'РАДАРНЫЙ ЯРУС');
+    this.traversal.addOneWayDeck(560, GROUND_Y - 134, 340, tr("РАДАРНЫЙ ЯРУС"));
     this.traversal.addBonusCache(720, GROUND_Y - 134, 'mg');
     this.traversal.addZipLine(895, GROUND_Y - 134, 1195, GROUND_Y - 98);
 
     this.traversal.addJumpPad(1285, GROUND_Y + 35, -865);
-    this.traversal.addOneWayDeck(1300, GROUND_Y - 122, 300, 'ПОСТ ОБОГРЕВА');
+    this.traversal.addOneWayDeck(1300, GROUND_Y - 122, 300, tr("ПОСТ ОБОГРЕВА"));
     this.traversal.addBonusCache(1480, GROUND_Y - 122, 'intel');
 
     this.traversal.addMovingLift(2540, GROUND_Y - 14, 2540, GROUND_Y - 126, 92, 3100);
-    this.traversal.addOneWayDeck(2605, GROUND_Y - 126, 360, 'ЭСТАКАДА «СЕВЕР»');
+    this.traversal.addOneWayDeck(2605, GROUND_Y - 126, 360, tr("ЭСТАКАДА «СЕВЕР»"));
     this.traversal.addBonusCache(2745, GROUND_Y - 126, 'shotgun');
     this.traversal.addZipLine(2960, GROUND_Y - 126, 3260, GROUND_Y - 62);
 
     this.traversal.addJumpPad(3416, GROUND_Y + 35, -885);
-    this.traversal.addOneWayDeck(3480, GROUND_Y - 134, 360, 'КРИО-ГАЛЕРЕЯ');
+    this.traversal.addOneWayDeck(3480, GROUND_Y - 134, 360, tr("КРИО-ГАЛЕРЕЯ"));
     this.traversal.addBonusCache(3680, GROUND_Y - 134, 'laser');
 
     this.traversal.addJumpPad(4018, GROUND_Y + 35, -870);
-    this.traversal.addOneWayDeck(4080, GROUND_Y - 124, 320, 'ПОДСТУП ЦИТАДЕЛИ');
+    this.traversal.addOneWayDeck(4080, GROUND_Y - 124, 320, tr("ПОДСТУП ЦИТАДЕЛИ"));
     this.traversal.addBonusCache(4240, GROUND_Y - 124, 'life');
 
     this.traversal.bindActor(this.player);
@@ -295,7 +296,7 @@ export class BastionScene extends Phaser.Scene {
       relay.setDepth(24);
       (relay.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setImmovable(true);
       (relay as any).hacked = false;
-      const prompt = this.add.text(clearX, hy - 74, '[E] ОТКЛ. ТЕРМОКОНТУР', {
+      const prompt = this.add.text(clearX, hy - 74, tr("[E] ОТКЛ. ТЕРМОКОНТУР"), {
         fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold',
         color: '#88f4ff', backgroundColor: '#0c1522dd', padding: { x: 5, y: 2 },
       }).setOrigin(0.5).setDepth(75).setVisible(false);
@@ -319,10 +320,10 @@ export class BastionScene extends Phaser.Scene {
         SFX.play('pickup', 0.9);
         this.fx.boom(r.x, r.y, 0.55);
         const pts = addScaledScore(this, 450);
-        scorePopup(this, r.x, r.y - 34, `+${pts} ТЕРМОКОНТУР (${this.heatersDisabled}/3)`, '#8ef6ff');
+        scorePopup(this, r.x, r.y - 34, tr("+__RS0__ ТЕРМОКОНТУР (__RS1__/3)", pts, this.heatersDisabled), '#8ef6ff');
         if (this.heatersDisabled === 2) {
           this.radio.say('ep5_heaters');
-          this.hud.toast('ДВЕ ПЕЧКИ ВЫРУБЛЕНЫ — КРИО-ЩИТ ЦИТАДЕЛИ ПРОСЕЛ!', 3100);
+          this.hud.toast(tr("ДВЕ ПЕЧКИ ВЫРУБЛЕНЫ — КРИО-ЩИТ ЦИТАДЕЛИ ПРОСЕЛ!"), 3100);
         }
         return true;
       }
@@ -388,13 +389,13 @@ export class BastionScene extends Phaser.Scene {
 
   private initBeats() {
     const once = (x: number, action: () => void) => this.beats.push({ x, action, fired: false });
-    once(110, () => this.hud.toast('Вейс: глуши термоконтуры [E] на вышках — собьём щиты шагохода.', 3200));
+    once(110, () => this.hud.toast(tr("Вейс: глуши термоконтуры [E] на вышках — собьём щиты шагохода."), 3200));
     once(320, () => { this.spawnWave(560, ['rifle', 'sentinel']); });
-    once(860, () => { this.hud.banner('ПЕРИМЕТР БАСТИОНА «СЕВЕР»'); this.spawnWave(1060, ['gren', 'sentinel', 'drone']); });
+    once(860, () => { this.hud.banner(tr("ПЕРИМЕТР БАСТИОНА «СЕВЕР»")); this.spawnWave(1060, ['gren', 'sentinel', 'drone']); });
     once(1560, () => { this.spawnWave(1810, ['sentinel', 'heavy', 'rifle']); });
-    once(1950, () => this.hud.toast('РС-7 «Кувалда» на площадке [E] — пригодится у цитадели.', 2600));
-    once(2480, () => { this.spawnWave(2740, ['sentinel', 'gren']); this.traversal.spawnDropIn('sentinel', 2860, '▼ ДЕСАНТ'); });
-    once(3160, () => { this.hud.banner('КРИО-ШЛЮЗ ВТОРОГО УРОВНЯ'); this.spawnWave(3410, ['heavy', 'sentinel', 'drone']); });
+    once(1950, () => this.hud.toast(tr("РС-7 «Кувалда» на площадке [E] — пригодится у цитадели."), 2600));
+    once(2480, () => { this.spawnWave(2740, ['sentinel', 'gren']); this.traversal.spawnDropIn('sentinel', 2860, tr("▼ ДЕСАНТ")); });
+    once(3160, () => { this.hud.banner(tr("КРИО-ШЛЮЗ ВТОРОГО УРОВНЯ")); this.spawnWave(3410, ['heavy', 'sentinel', 'drone']); });
     once(3850, () => { this.spawnWave(4110, ['officer', 'sentinel', 'gren']); });
     once(4460, () => { this.spawnWave(4650, ['sentinel', 'heavy']); });
     once(5020, () => this.enterCitadelArena());
@@ -403,7 +404,7 @@ export class BastionScene extends Phaser.Scene {
   enterCitadelArena() {
     if (this.bossEntered) return;
     this.bossEntered = true;
-    this.hud.banner('ШАГОХОД «ЦИТАДЕЛЬ-9» — ОБОРОНА БАСТИОНА');
+    this.hud.banner(tr("ШАГОХОД «ЦИТАДЕЛЬ-9» — ОБОРОНА БАСТИОНА"));
     MUSIC.play('boss');
     this.radio.say('ep5_boss');
     this.boss = new CitadelBoss(this, Math.min(WORLD_W - 285, this.player.x + 425));
@@ -462,8 +463,8 @@ export class BastionScene extends Phaser.Scene {
     unlockEpisode6();
     const br = finalizeEpisodeVictory(this, 5, Math.max(1, Math.round(this.activeMs / 1000)));
     this.radio.say('ep5_dead');
-    this.hud.banner('ЭПИЗОД 5 ПРОЙДЕН!');
-    this.hud.toast(`БОНУС ГЛАВЫ: +${br.clearBonus + br.livesBonus + br.timeBonus} (×${br.multiplier})`, 2600);
+    this.hud.banner(tr("ЭПИЗОД 5 ПРОЙДЕН!"));
+    this.hud.toast(tr("БОНУС ГЛАВЫ: +__RS0__ (×__RS1__)", br.clearBonus + br.livesBonus + br.timeBonus, br.multiplier), 2600);
     this.time.delayedCall(2800, () => {
       if (!this.sys.isActive()) return;
       this.scene.start('Results');
@@ -557,10 +558,10 @@ export class BastionScene extends Phaser.Scene {
     this.paused = !this.paused;
     if (this.paused) {
       this.physics.pause();
-      this.hud.toast('ПАУЗА', 999999);
+      this.hud.toast(tr("ПАУЗА"), 999999);
     } else {
       this.physics.resume();
-      this.hud.toast('ПОЕХАЛИ!', 900);
+      this.hud.toast(tr("ПОЕХАЛИ!"), 900);
     }
   }
 }

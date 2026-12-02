@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { paintNaturalCrouchPose } from './crouch-pose';
 import { SFX } from './audio';
@@ -455,7 +456,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
               vxArc,
               vyArc,
             );
-            if (fumble) S.hud?.toast?.(`${this.squadText()} уронил гранату!`);
+            if (fumble) S.hud?.toast?.(tr("__RS0__ уронил гранату!", this.squadText()));
           }
           this.state = 'idle';
           this.stateUntil = time + rand(1800, 2700) * diff().rateMul;
@@ -542,9 +543,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
             });
             if (activeCount < 5) {
               if (Math.random() < 0.5) S.requestReinforcement?.(this.x + dirToPlayer * 260);
-              else S.traversal?.spawnDropIn?.('rifle', px + 180, '▼ ДЕСАНТ');
+              else S.traversal?.spawnDropIn?.('rifle', px + 180, tr("▼ ДЕСАНТ"));
             }
-            S.hud?.toast?.('Офицер вызывает подкрепление!');
+            S.hud?.toast?.(tr("Офицер вызывает подкрепление!"));
             S.radio?.say?.('reinforce');
           }
           b.setVelocityX(0);
@@ -698,7 +699,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     void time;
   }
 
-  squadText() { return rand(0, 1) > 0.5 ? 'Солдат' : 'Гранатомётчик'; }
+  squadText() { return rand(0, 1) > 0.5 ? tr("Солдат") : tr("Гранатомётчик"); }
 
   static GROUND_LIMIT = 99999;
 }
@@ -821,7 +822,7 @@ export function spawnSurrenderGag(scene: any, x: number) {
   (s as Enemy).anims.stop();
   (s as Enemy).setTexture('e_rifle', 'f0');
   (s as Enemy).setRotation(-0.1);
-  const flag = scene.add.text(x - 20, (s as Enemy).y - 44, 'НЕ СТРЕЛЯЙТЕ!', {
+  const flag = scene.add.text(x - 20, (s as Enemy).y - 44, tr("НЕ СТРЕЛЯЙТЕ!"), {
     fontFamily: 'monospace', fontSize: '11px', color: '#ffe9a0',
   }).setDepth(60);
   scene.tweens.add({ targets: s, angle: { from: -6, to: 6 }, duration: 220, yoyo: true, repeat: 5 });

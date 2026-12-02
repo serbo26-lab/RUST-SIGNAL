@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { GROUND_Y, WORLD_W, diff, shake, rand, addScaledScore, scorePopup } from './core';
 import { SFX } from './audio';
@@ -43,7 +44,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
     if (scene.add?.triangle) {
       this.headlight = scene.add.triangle(x - 135, this.y + 6, 0, 0, -290, -45, -290, 58, 0xff7b5a, 0.16)
         .setOrigin(0, 0).setDepth(64).setBlendMode(Phaser.BlendModes.ADD);
-      this.weakTag = scene.add.text(x - 30, this.y - 105, 'ТОПКА ОТКРЫТА x2!', {
+      this.weakTag = scene.add.text(x - 30, this.y - 105, tr("ТОПКА ОТКРЫТА x2!"), {
         fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold',
         color: '#ffe57a', stroke: '#131820', strokeThickness: 3,
       }).setOrigin(0.5).setDepth(95).setVisible(false);
@@ -56,7 +57,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
     if (!scene?.traversal?.addOneWayDeck) return;
     const minL = Math.max(WORLD_W - 920, this.anchorX - 420);
     scene.traversal.addJumpPad(Math.max(minL + 28, this.anchorX - 385), GROUND_Y + 35, -840);
-    scene.traversal.addOneWayDeck(Math.max(minL + 75, this.anchorX - 355), GROUND_Y - 102, 195, 'МОСТИК СЦЕПКИ');
+    scene.traversal.addOneWayDeck(Math.max(minL + 75, this.anchorX - 355), GROUND_Y - 102, 195, tr("МОСТИК СЦЕПКИ"));
   }
 
   triggerOverheat(bonusDmg: number, durationMs = 3800) {
@@ -65,7 +66,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
     this.exposedUntil = Math.max(this.exposedUntil, S.time.now + durationMs);
     this.nextAttack = Math.max(this.nextAttack, S.time.now + 750);
     S.fx?.signalGlitch?.(this.x - 40, this.y - 35);
-    scorePopup(S, this.x - 50, this.y - 110, 'КОТЁЛ ПЕРЕГРЕТ x2!', '#ffe57a');
+    scorePopup(S, this.x - 50, this.y - 110, tr("КОТЁЛ ПЕРЕГРЕТ x2!"), '#ffe57a');
     this.takeDamage(bonusDmg);
   }
 
@@ -87,7 +88,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
       this.setTexture('tr_engine2');
       this.headlight?.setFillStyle(0x52f2e8, 0.24);
       this.nextAttack = this.scene.time.now + 1900;
-      S.hud?.banner?.('БРОНЕПОЕЗД ТРАНСФОРМИРУЕТСЯ!');
+      S.hud?.banner?.(tr("БРОНЕПОЕЗД ТРАНСФОРМИРУЕТСЯ!"));
       S.fx?.signalGlitch?.(this.x - 40, this.y - 40);
       S.fx?.debris?.(this.x - 70, this.y - 30, 21);
       SFX.play('signal');
@@ -97,8 +98,8 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
     if (this.phase === 2 && !this.overdrive && this.hp <= this.hpMax * 0.25) {
       this.overdrive = true;
       this.exposedUntil = now + 99999;
-      S.hud?.banner?.('ЛОКОМОТИВ: ФОРСАЖ КОТЛА!');
-      S.hud?.toast?.('Реактор топки перегружен — добивай с мостика!', 3000);
+      S.hud?.banner?.(tr("ЛОКОМОТИВ: ФОРСАЖ КОТЛА!"));
+      S.hud?.toast?.(tr("Реактор топки перегружен — добивай с мостика!"), 3000);
       SFX.play('boss_roar', 0.9);
     }
   }
@@ -159,7 +160,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
     const minX = Math.max(WORLD_W - 640, this.anchorX - 245);
     const lane = this.scene.add.rectangle((minX + this.x) / 2, GROUND_Y + 8, this.anchorX - minX + 90, 62, 0xff5a48, 0.16)
       .setStrokeStyle(1.5, 0xff7055, 0.8).setDepth(92);
-    const cue = this.scene.add.text(this.x - 150, GROUND_Y - 36, '◀◀ ТАРАН ПО РЕЛЬСАМ — ПРЫГАЙ!', {
+    const cue = this.scene.add.text(this.x - 150, GROUND_Y - 36, tr("◀◀ ТАРАН ПО РЕЛЬСАМ — ПРЫГАЙ!"), {
       fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold',
       color: '#ffcf88', stroke: '#191015', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(95);
@@ -214,7 +215,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
       warnMs: 880,
       sweepMs: 700,
       color: 0xbef5ff,
-      label: '! СБРОС ПАРА — НА ВЕРХНИЙ МОСТИК!',
+      label: tr("! СБРОС ПАРА — НА ВЕРХНИЙ МОСТИК!"),
       isAliveFn: () => this.alive,
     });
   }
@@ -231,7 +232,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
       hp: 3,
       texKey: S.textures.exists('prop_barrel') ? 'prop_barrel' : 'crate_shotgun',
       tint: 0xff7043,
-      label: 'СБЕЙ ТЕЛЕЖКУ!',
+      label: tr("СБЕЙ ТЕЛЕЖКУ!"),
       onIntercepted: (ix, iy) => {
         S.weapons?.explode?.(ix, iy, 92, 4, false);
         addScaledScore(S, 300);
@@ -250,7 +251,7 @@ export class TrainBoss extends Phaser.Physics.Arcade.Sprite {
     const x = Phaser.Math.Clamp(playerX + (this.attackCount % 2 ? 28 : -50), WORLD_W - 920, WORLD_W - 90);
     const marker = this.scene.add.rectangle(x, GROUND_Y + 31, 95, 10, 0xffb55a, 0.85)
       .setDepth(180);
-    const warning = this.scene.add.text(x, GROUND_Y - 75, '▼ СНАРЯД', {
+    const warning = this.scene.add.text(x, GROUND_Y - 75, tr("▼ СНАРЯД"), {
       fontFamily: 'monospace', fontSize: '13px', color: '#ffeaa2',
       stroke: '#20151b', strokeThickness: 4,
     }).setOrigin(.5).setDepth(180);

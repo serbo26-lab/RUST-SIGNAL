@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { beginOnlineRun } from './online-leaderboard';
 import {
@@ -138,24 +139,24 @@ export class FacilityScene extends Phaser.Scene {
     // Multi-tier Facility antigrav jumpers, reactor mezzanines, mag-rail lifts & ziplines
     this.traversal = new StageTraversal(this, 'facility');
     this.traversal.addJumpPad(576, GROUND_Y + 35, -885);
-    this.traversal.addOneWayDeck(580, GROUND_Y - 134, 350, 'ЯРУС НАБЛЮДЕНИЯ');
+    this.traversal.addOneWayDeck(580, GROUND_Y - 134, 350, tr("ЯРУС НАБЛЮДЕНИЯ"));
     this.traversal.addBonusCache(695, GROUND_Y - 134, 'mg');
     this.traversal.addHangingCargo(850, GROUND_Y - 134, 62);
     this.traversal.addZipLine(930, GROUND_Y - 134, 1260, GROUND_Y - 94);
 
     this.traversal.addMovingLift(1795, GROUND_Y - 14, 1795, GROUND_Y - 128, 92, 3200);
-    this.traversal.addOneWayDeck(1865, GROUND_Y - 128, 350, 'МОНТ. МОСТИК');
+    this.traversal.addOneWayDeck(1865, GROUND_Y - 128, 350, tr("МОНТ. МОСТИК"));
     this.traversal.addBonusCache(2030, GROUND_Y - 128, 'intel');
     this.traversal.addHangingCargo(2120, GROUND_Y - 128, 60);
     this.traversal.addMovingLift(2275, GROUND_Y - 116, 2530, GROUND_Y - 116, 94, 2700, 0.25);
 
     this.traversal.addJumpPad(3242, GROUND_Y + 35, -890);
-    this.traversal.addOneWayDeck(3180, GROUND_Y - 138, 380, 'АВТО-ГАЛЕРЕЯ');
+    this.traversal.addOneWayDeck(3180, GROUND_Y - 138, 380, tr("АВТО-ГАЛЕРЕЯ"));
     this.traversal.addBonusCache(3360, GROUND_Y - 138, 'laser');
     this.traversal.addZipLine(3560, GROUND_Y - 138, 3920, GROUND_Y - 98);
 
     this.traversal.addJumpPad(4042, GROUND_Y + 35, -870);
-    this.traversal.addOneWayDeck(4100, GROUND_Y - 124, 340, 'ЭСТАКАДА РЕАКТОРА');
+    this.traversal.addOneWayDeck(4100, GROUND_Y - 124, 340, tr("ЭСТАКАДА РЕАКТОРА"));
     this.traversal.addBonusCache(4260, GROUND_Y - 124, 'life');
     this.traversal.addHangingCargo(4370, GROUND_Y - 124, 58);
 
@@ -214,8 +215,8 @@ export class FacilityScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('rs:touch-pause', this.onTouchPause));
     this.events.on('rs:facility-boss-dead', this.onVictory, this);
     MUSIC.play('level');
-    this.hud.banner('ЭПИЗОД 4: КОМПЛЕКС «НУЛЬ»');
-    this.hud.toast('Взломай два терминала [E] из трёх, чтобы снять броню ядра!', 3700);
+    this.hud.banner(tr("ЭПИЗОД 4: КОМПЛЕКС «НУЛЬ»"));
+    this.hud.toast(tr("Взломай два терминала [E] из трёх, чтобы снять броню ядра!"), 3700);
   }
 
   private decorateStage() {
@@ -228,7 +229,7 @@ export class FacilityScene extends Phaser.Scene {
       this.tweens.add({ targets: machine, alpha: { from: 0.78, to: 0.56 }, yoyo: true, repeat: -1, duration: 1100 + i * 23 });
     }
     for (const x of [1200, 2950, 4260]) {
-      this.add.text(x, GROUND_Y - 132, '⚠ ЛАЗЕРНЫЙ КОНТРОЛЬ', {
+      this.add.text(x, GROUND_Y - 132, tr("⚠ ЛАЗЕРНЫЙ КОНТРОЛЬ"), {
         fontFamily: 'monospace', fontSize: '12px', color: '#ffc2a5',
         stroke: '#161d2c', strokeThickness: 4,
       }).setOrigin(.5).setDepth(85);
@@ -291,7 +292,7 @@ export class FacilityScene extends Phaser.Scene {
       (terminal.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setImmovable(true);
       terminal.setData('id', idx).setData('hacked', false).setData('aura', aura);
       this.terminals.add(terminal);
-      const label = this.add.text(x, GROUND_Y - 88, '[E] ВЗЛОМ ' + (idx + 1) + '/3', {
+      const label = this.add.text(x, GROUND_Y - 88, tr("[E] ВЗЛОМ ") + (idx + 1) + '/3', {
         fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#92ffed',
         stroke: '#091e2b', strokeThickness: 4,
       }).setOrigin(.5).setDepth(101);
@@ -308,7 +309,7 @@ export class FacilityScene extends Phaser.Scene {
     collider.setDisplaySize(50, 235).refreshBody();
     this.gateBody = collider.body as Phaser.Physics.Arcade.StaticBody;
     this.physics.add.collider(this.player, collider);
-    this.add.text(x - 15, GROUND_Y - 216, 'БЛОКИРОВКА · 2 КОДА', {
+    this.add.text(x - 15, GROUND_Y - 216, tr("БЛОКИРОВКА · 2 КОДА"), {
       fontFamily: 'monospace', fontSize: '13px', color: '#ffbb91',
       stroke: '#172333', strokeThickness: 4,
     }).setOrigin(.5).setDepth(95);
@@ -334,15 +335,15 @@ export class FacilityScene extends Phaser.Scene {
     }
     const aura = item.getData('aura') as Phaser.GameObjects.Arc | undefined;
     if (aura?.active) aura.setFillStyle(0x52f59a, 0.25);
-    (item.getData('label') as Phaser.GameObjects.Text).setText('КОД ПРИНЯТ').setColor('#75ffaa');
+    (item.getData('label') as Phaser.GameObjects.Text).setText(tr("КОД ПРИНЯТ")).setColor('#75ffaa');
     this.terminalsHacked = Math.min(3, this.terminalsHacked + 1);
     this.registry.set('terminalsHacked', this.terminalsHacked);
     this.fx.signalGlitch(item.x, item.y);
     addScaledScore(this, 600);
     SFX.play('pickup');
-    this.hud.toast('ДОСТУП: ' + this.terminalsHacked + '/3 · ТРЕБУЕТСЯ 2 КОДА', 2100);
+    this.hud.toast(tr("ДОСТУП: ") + this.terminalsHacked + tr("/3 · ТРЕБУЕТСЯ 2 КОДА"), 2100);
     if (this.terminalsHacked === 2) this.openSecurityGate();
-    if (this.terminalsHacked === 3) this.hud.banner('ПОЛНЫЙ ДОСТУП К АРХИВУ!');
+    if (this.terminalsHacked === 3) this.hud.banner(tr("ПОЛНЫЙ ДОСТУП К АРХИВУ!"));
     return true;
   }
 
@@ -352,10 +353,10 @@ export class FacilityScene extends Phaser.Scene {
     if (this.textures.exists('prop_gate') && this.textures.get('prop_gate').has('f1')) {
       (this.accessGate as Phaser.GameObjects.Image).setFrame('f1');
     }
-    this.hud.banner('БРОНЕДВЕРЬ ОТКРЫТА!');
+    this.hud.banner(tr("БРОНЕДВЕРЬ ОТКРЫТА!"));
     this.tweens.add({ targets: this.accessGate, y: this.accessGate.y - 270,
       alpha: 0.08, duration: 1250, ease: 'Cubic.easeInOut' });
-    this.hud.toast('БРОНЯ РЕАКТОРА СНЯТА!', 3200);
+    this.hud.toast(tr("БРОНЯ РЕАКТОРА СНЯТА!"), 3200);
     this.fx.signalGlitch(this.accessGate.x, this.accessGate.y);
   }
 
@@ -366,7 +367,7 @@ export class FacilityScene extends Phaser.Scene {
     const sight = this.add.rectangle(x, GROUND_Y - 120, 2, 310, 0xff5a6a, 0.45)
       .setDepth(94).setBlendMode(Phaser.BlendModes.ADD);
     const marker = this.add.rectangle(x, GROUND_Y + 29, 110, 9, 0xff9e74, 0.8).setDepth(95);
-    const label = this.add.text(x, GROUND_Y - 103, '▼ ЛАЗЕР', {
+    const label = this.add.text(x, GROUND_Y - 103, tr("▼ ЛАЗЕР"), {
       fontFamily: 'monospace', fontSize: '13px', color: '#ffd9b5',
       stroke: '#2d1a27', strokeThickness: 4,
     }).setOrigin(.5).setDepth(96);
@@ -387,7 +388,7 @@ export class FacilityScene extends Phaser.Scene {
 
   private securityLockdown() {
     this.securityWaves++;
-    this.hud.banner('ПРОТОКОЛ БЕЗОПАСНОСТИ — ТРЕВОГА!');
+    this.hud.banner(tr("ПРОТОКОЛ БЕЗОПАСНОСТИ — ТРЕВОГА!"));
     this.spawnWave(this.player.x+230,['heavy','rifle']);
     for(let i=0;i<4;i++)this.time.delayedCall(i*660,()=>{
       if(!this.sys.isActive()||this.finished)return;
@@ -398,23 +399,23 @@ export class FacilityScene extends Phaser.Scene {
 
   private initBeats() {
     const once=(x:number,action:()=>void)=>this.beats.push({x,action,fired:false});
-    once(90,()=>this.hud.toast('Боцман: в архивах «Нуля» записано, откуда пошёл сигнал.',3200));
+    once(90,()=>this.hud.toast(tr("Боцман: в архивах «Нуля» записано, откуда пошёл сигнал."),3200));
     once(340,()=>{this.spawnWave(560,['rifle','drone']);this.spawnEnemyAt('rifle',780,GROUND_Y-180);});
-    once(870,()=>{this.hud.banner('ЦЕХ НАБЛЮДЕНИЯ');this.warnLaser(1040);this.spawnWave(1160,['rifle','gren']);this.traversal.spawnDropIn('rifle',1110,'▼ ШАХТА');});
-    once(1390,()=>this.hud.toast('Жми [E] у пульта. Чтобы открыть дверь, хватит двух терминалов.',3600));
+    once(870,()=>{this.hud.banner(tr("ЦЕХ НАБЛЮДЕНИЯ"));this.warnLaser(1040);this.spawnWave(1160,['rifle','gren']);this.traversal.spawnDropIn('rifle',1110,tr("▼ ШАХТА"));});
+    once(1390,()=>this.hud.toast(tr("Жми [E] у пульта. Чтобы открыть дверь, хватит двух терминалов."),3600));
     once(1680,()=>{this.spawnWave(1900,['heavy','rifle']);this.spawnEnemyAt('gren',2060,GROUND_Y-175);this.props.barrel(2010);});
-    once(2180,()=>{this.warnLaser(2380);this.spawnWave(2450,['drone','rifle']);this.traversal.spawnDropIn('rifle',2420,'▼ ШАХТА');});
-    once(2700,()=>{this.hud.banner('ОХРАННЫЙ КОРИДОР');this.spawnWave(2910,['gren','heavy']);this.spawnEnemyAt('rifle',3380,GROUND_Y-185);});
-    once(3400,()=>{this.securityLockdown();this.traversal.spawnDropIn('gren',3510,'▼ ШАХТА');});
+    once(2180,()=>{this.warnLaser(2380);this.spawnWave(2450,['drone','rifle']);this.traversal.spawnDropIn('rifle',2420,tr("▼ ШАХТА"));});
+    once(2700,()=>{this.hud.banner(tr("ОХРАННЫЙ КОРИДОР"));this.spawnWave(2910,['gren','heavy']);this.spawnEnemyAt('rifle',3380,GROUND_Y-185);});
+    once(3400,()=>{this.securityLockdown();this.traversal.spawnDropIn('gren',3510,tr("▼ ШАХТА"));});
     once(3970,()=>{this.warnLaser(4180);this.spawnWave(4200,['rifle','drone']);this.spawnEnemyAt('rifle',4290,GROUND_Y-172);});
-    once(4700,()=>this.hud.toast('НУЖНЫ ДВА КОДА, ЧТОБЫ ОТКРЫТЬ ДВЕРЬ РЕАКТОРА',2900));
+    once(4700,()=>this.hud.toast(tr("НУЖНЫ ДВА КОДА, ЧТОБЫ ОТКРЫТЬ ДВЕРЬ РЕАКТОРА"),2900));
     once(5100,()=>this.enterCoreArena());
   }
 
   enterCoreArena() {
     if(this.bossEntered||this.gateBody.enable)return;
     this.bossEntered=true;
-    this.hud.banner('РЕАКТОР «НУЛЬ»');
+    this.hud.banner(tr("РЕАКТОР «НУЛЬ»"));
     MUSIC.play('boss');
     this.boss=new FacilityCore(this, Math.min(WORLD_W - 340, this.player.x + 430));
     lockBossArena(this,this.player,this.boss);
@@ -471,8 +472,8 @@ export class FacilityScene extends Phaser.Scene {
     MUSIC.stop();
     unlockEpisode5();
     const br = finalizeEpisodeVictory(this, 4, Math.max(1, Math.round(this.activeMs / 1000)));
-    this.hud.banner('ЭПИЗОД 4 ПРОЙДЕН!');
-    this.hud.toast(`БОНУС ГЛАВЫ: +${br.clearBonus + br.livesBonus + br.timeBonus} (×${br.multiplier})`, 2600);
+    this.hud.banner(tr("ЭПИЗОД 4 ПРОЙДЕН!"));
+    this.hud.toast(tr("БОНУС ГЛАВЫ: +__RS0__ (×__RS1__)", br.clearBonus + br.livesBonus + br.timeBonus, br.multiplier), 2600);
     this.time.delayedCall(2800, () => {
       if (!this.sys.isActive()) return;
       this.scene.start('Results');
@@ -523,10 +524,10 @@ export class FacilityScene extends Phaser.Scene {
     this.paused = !this.paused;
     if (this.paused) {
       this.physics.pause();
-      this.hud.toast('ПАУЗА', 999999);
+      this.hud.toast(tr("ПАУЗА"), 999999);
     } else {
       this.physics.resume();
-      this.hud.toast('ПОЕХАЛИ!', 900);
+      this.hud.toast(tr("ПОЕХАЛИ!"), 900);
     }
   }
 }

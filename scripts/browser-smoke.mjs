@@ -9,7 +9,8 @@ import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const port = 5188;
-const url = `http://127.0.0.1:${port}/play/?renderer=canvas`;
+const english = process.env.RS_TEST_LANG === 'en';
+const url = `http://127.0.0.1:${port}${english ? '/en' : ''}/play/?renderer=canvas`;
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   detached: true, // CI-only ephemeral HTTP server for compiled dist/
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -59,10 +60,10 @@ try {
     return {
       selected: s.selectedEpisode,
       chapters: s.children.list.filter(o => o.type === 'Text' && /^0[1-6]\s/.test(o.text ?? '')).length,
-      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith('МИССИЯ:'))?.text,
+      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith(document.documentElement.lang === 'en' ? 'MISSION:' : 'МИССИЯ:'))?.text,
     };
   });
-  assert(chapterMenu.selected === 1 && chapterMenu.chapters === 6 && chapterMenu.heading?.includes('ГАВАНЬ'),
+  assert(chapterMenu.selected === 1 && chapterMenu.chapters === 6 && chapterMenu.heading?.includes(english ? 'HARBOR' : 'ГАВАНЬ'),
     'Mission selector/locking broken: ' + JSON.stringify(chapterMenu));
   console.log('MENU_PREVIEW_START' + (await page.screenshot({ type: 'jpeg', quality: 39 })).toString('base64') + 'MENU_PREVIEW_END');
   await page.keyboard.press('Enter');
@@ -316,8 +317,11 @@ try {
 
   // Episode-1 gameplay extensions: test an actual physics pickup, remaining
   // intel rewards, warned enemy attack windups and both scripted setpieces.
+  await page.bringToFront();
   await page.goto(url);
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Menu'), null, { timeout: 25000 });
+  // Menu activation precedes the input lockout ending; match initial boot.
+  await page.waitForTimeout(850);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Level'), null, { timeout: 15000 });
   const cacheSetup = await page.evaluate(() => {
@@ -385,6 +389,7 @@ try {
   // Fresh level: earlier combat may have scheduled a pending legitimate game-over.
   await page.goto(url);
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Menu'), null, { timeout: 25000 });
+  await page.waitForTimeout(850);
   await page.keyboard.press('w'); // select rookie difficulty for this boss-only test
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Level'), null, { timeout: 15000 });
@@ -478,11 +483,11 @@ try {
     const game = window.__RS_GAME__, b = game.registry.get('scoreBreakdown');
     const results = game.scene.getScene('Results');
     const scoreText = results.children.list.find(o => o.type === 'Text'
-      && typeof o.text === 'string' && o.text.startsWith('ИТОГО ОЧКОВ:'))?.text;
+      && typeof o.text === 'string' && o.text.startsWith(document.documentElement.lang === 'en' ? 'TOTAL SCORE:' : 'ИТОГО ОЧКОВ:'))?.text;
     return { expected: b?.totalScore, scoreText };
   });
   assert(rankingSnapshot.expected != null
-    && rankingSnapshot.scoreText === 'ИТОГО ОЧКОВ: ' + rankingSnapshot.expected,
+    && rankingSnapshot.scoreText === (english ? 'TOTAL SCORE: ' : 'ИТОГО ОЧКОВ: ') + rankingSnapshot.expected,
     'Result screen used mutable cinematic score: ' + JSON.stringify(rankingSnapshot));
   const didWin = await page.evaluate(() => !window.__RS_GAME__.registry.get('gameover'));
   assert(didWin, 'Boss defeated but the result was a game over');
@@ -501,6 +506,8 @@ try {
 
   const stage = await page.evaluate(() => {
     const s = window.__RS_GAME__.scene.getScene('Train');
+    // As in the other mission mechanic tests, exclude random damage during screenshot capture.
+    s.player.invulnUntil = Infinity;
     return {
       hero: !!s.player?.active,
       wagonArt: s.textures.exists('tr_wagon'),
@@ -528,7 +535,10 @@ try {
   const trainAction = await page.evaluate(() => {
     const s = window.__RS_GAME__.scene.getScene('Train');
     s.player.invulnUntil = Number.POSITIVE_INFINITY;
-    s.player.setPosition(3620, 430);
+    const breakerRemote = s.activateBreaker();
+    const beforeBreaker = { dead: s.player.dead, finished: s.finished, activated: s.breakerActivated };
+    s.player.body.reset(s.breaker.x, s.breaker.y);
+    s.player.setPosition(s.breaker.x, s.breaker.y);
     const breakerWorked = s.activateBreaker();
     const breakerRepeat = s.activateBreaker();
     s.helicopterRaid();
@@ -549,14 +559,14 @@ try {
     const art2 = boss.texture.key;
     boss.takeDamage(boss.hpMax);
     return {
-      boss: true, fixedCamera, breakerWorked, breakerRepeat,
+      boss: true, fixedCamera, breakerRemote, beforeBreaker, breakerWorked, breakerRepeat,
       helicopterEvents: s.helicopterEvents,
       bridgeEvents: s.bridgeEvents,
       phase1, phase2, art2,
       defeated: !boss.alive, art3: boss.texture.key,
     };
   });
-  assert(trainAction.boss && trainAction.fixedCamera && trainAction.breakerWorked && !trainAction.breakerRepeat
+  assert(trainAction.boss && trainAction.fixedCamera && !trainAction.breakerRemote && !trainAction.beforeBreaker.dead && !trainAction.beforeBreaker.finished && !trainAction.beforeBreaker.activated && trainAction.breakerWorked && !trainAction.breakerRepeat
     && trainAction.helicopterEvents === 1 && trainAction.bridgeEvents === 1
     && trainAction.phase1 === 1 && trainAction.phase2 === 2
     && trainAction.art2 === 'tr_engine2' && trainAction.art3 === 'tr_engine3'
@@ -607,7 +617,7 @@ try {
     const alreadyDead = s.damagePod(nodes[0], 10);
     for (const pod of nodes.slice(1)) s.damagePod(pod, 9);
     s.sporeStorm(); s.warnSpore(3510, 950, 76); s.rootAmbush();
-    const sporeWarning = s.children.list.some(o => o.text === '▼ СПОРЫ!');
+    const sporeWarning = s.children.list.some(o => o.text === (document.documentElement.lang === 'en' ? '▼ SPORES!' : '▼ СПОРЫ!'));
     s.weapons.enemyBullets.clear(true, true); s.enemies.clear(true, true);
     s.player.body.reset(5450, 420); s.player.setPosition(5450, 420);
     s.enterHeartArena();
@@ -693,7 +703,7 @@ try {
     const opened=!s.gateBody.enable;
     s.securityLockdown();
     s.warnLaser(3650,900);
-    const warning=s.children.list.some(o=>o.text==='▼ ЛАЗЕР');
+    const warning=s.children.list.some(o=>o.text === (document.documentElement.lang === 'en' ? '▼ LASER' : '▼ ЛАЗЕР'));
     s.weapons.enemyBullets.clear(true,true);s.enemies.clear(true,true);
     s.player.body.reset(5450,430);s.player.setPosition(5450,430);
     s.enterCoreArena();
@@ -782,10 +792,10 @@ try {
     const s = window.__RS_GAME__.scene.getScene('Menu');
     return {
       selected: s.selectedEpisode,
-      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith('МИССИЯ:'))?.text ?? '',
+      heading: s.children.list.find(o => o.type === 'Text' && (o.text ?? '').startsWith(document.documentElement.lang === 'en' ? 'MISSION:' : 'МИССИЯ:'))?.text ?? '',
     };
   });
-  assert(ep5Menu.selected === 5 && ep5Menu.heading.includes('БАСТИОН'),
+  assert(ep5Menu.selected === 5 && ep5Menu.heading.includes(english ? 'BASTION' : 'БАСТИОН'),
     'Episode 5 selection failed: ' + JSON.stringify(ep5Menu));
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__RS_GAME__?.scene?.isActive('Bastion'), null, { timeout: 25000 });
@@ -974,7 +984,7 @@ try {
     return {
       episode: s.registry.get('scoreBreakdown')?.episode,
       campaignComplete: s.registry.get('campaignComplete'),
-      hasFinaleBanner: texts.some((t) => t.includes('КАМПАНИЯ ЗАВЕРШЕНА')),
+      hasFinaleBanner: texts.some((t) => t.includes(document.documentElement.lang === 'en' ? 'CAMPAIGN COMPLETED' : 'КАМПАНИЯ ЗАВЕРШЕНА')),
     };
   });
   assert.equal(finaleResults.episode, 6, 'Episode 6 finale breakdown mismatch');

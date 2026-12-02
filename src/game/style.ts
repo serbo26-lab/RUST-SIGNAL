@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 // src/game/style.ts — загрузка референсов персонажей из public/characters/
 // и их использование: портреты в меню, палитра для процедурных спрайтов.
 // Если файлов нет — всё работает как раньше (чистый процедурный пиксель-арт).
@@ -60,7 +61,7 @@ export async function preloadStyleRefs(scene: Phaser.Scene): Promise<StyleKey[]>
     loaded.push(def.key);
   }
   if (loaded.length) console.log('[RUST SIGNAL] style refs loaded:', loaded.join(', '));
-  else console.log('[RUST SIGNAL] style refs not found — using procedural pixel art (положите volkova.png / orlov.png в public/characters/)');
+  else console.log(tr("[RUST SIGNAL] style refs not found — using procedural pixel art (положите volkova.png / orlov.png в public/characters/)"));
   return loaded;
 }
 

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 
 /** Global game tuning constants for RUST SIGNAL prototype. */
@@ -28,10 +29,10 @@ export interface WeaponSpec {
 }
 
 export const WEAPONS: Record<WeaponId, WeaponSpec> = {
-  pistol:  { name: 'ПИСТОЛЕТ',   cooldown: 145, dmg: 1,  speed: 640, count: 1, spread: 0,    pierce: false, explode: 0,  ammoMax: 0 },
-  mg:      { name: 'ПУЛЕМЁТ',    cooldown: 62,  dmg: 1,  speed: 700, count: 1, spread: 0.03,  pierce: false, explode: 0,  ammoMax: 240 },
-  shotgun: { name: 'ДРОБОВИК',   cooldown: 430, dmg: 1,  speed: 600, count: 5, spread: 0.5,   pierce: false, explode: 0,  ammoMax: 60 },
-  laser:   { name: 'ЛАЗЕР',      cooldown: 210, dmg: 2,  speed: 900, count: 1, spread: 0,     pierce: true,  explode: 0,  ammoMax: 120 },
+  pistol:  { name: tr("ПИСТОЛЕТ"),   cooldown: 145, dmg: 1,  speed: 640, count: 1, spread: 0,    pierce: false, explode: 0,  ammoMax: 0 },
+  mg:      { name: tr("ПУЛЕМЁТ"),    cooldown: 62,  dmg: 1,  speed: 700, count: 1, spread: 0.03,  pierce: false, explode: 0,  ammoMax: 240 },
+  shotgun: { name: tr("ДРОБОВИК"),   cooldown: 430, dmg: 1,  speed: 600, count: 5, spread: 0.5,   pierce: false, explode: 0,  ammoMax: 60 },
+  laser:   { name: tr("ЛАЗЕР"),      cooldown: 210, dmg: 2,  speed: 900, count: 1, spread: 0,     pierce: true,  explode: 0,  ammoMax: 120 },
 };
 
 export type DifficultyId = 'rookie' | 'veteran' | 'hardcore';
@@ -47,9 +48,9 @@ export interface DiffSpec {
 }
 
 export const DIFFICULTY: Record<DifficultyId, DiffSpec> = {
-  rookie:   { name: 'РЕКРУТ',   desc: '4 жизни · очки ×1 · враги бьют вдвое слабее',      hpMul: 0.7,  dmgMul: 0.5, rateMul: 1.4,  lives: 4, scoreBonus: 1 },
-  veteran:  { name: 'ВЕТЕРАН',  desc: '3 жизни · очки ×1.25 · стандартная сложность',    hpMul: 1,    dmgMul: 1,   rateMul: 1,    lives: 3, scoreBonus: 1.25 },
-  hardcore: { name: 'ХАРДКОР',  desc: '1 жизнь · очки ×2 · враги на 50% злее и крепче', hpMul: 1.5, dmgMul: 1.5, rateMul: 0.8, lives: 1, scoreBonus: 2 },
+  rookie:   { name: tr("РЕКРУТ"),   desc: tr("4 жизни · очки ×1 · враги бьют вдвое слабее"),      hpMul: 0.7,  dmgMul: 0.5, rateMul: 1.4,  lives: 4, scoreBonus: 1 },
+  veteran:  { name: tr("ВЕТЕРАН"),  desc: tr("3 жизни · очки ×1.25 · стандартная сложность"),    hpMul: 1,    dmgMul: 1,   rateMul: 1,    lives: 3, scoreBonus: 1.25 },
+  hardcore: { name: tr("ХАРДКОР"),  desc: tr("1 жизнь · очки ×2 · враги на 50% злее и крепче"), hpMul: 1.5, dmgMul: 1.5, rateMul: 0.8, lives: 1, scoreBonus: 2 },
 };
 
 export interface ScoreBreakdown {

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import Phaser from 'phaser';
 import { submitOnlineScore } from '../game/online-leaderboard';
 import { VIEW_W, VIEW_H, run, DIFFICULTY, type EpisodeId, type ScoreBreakdown } from '../game/core';
@@ -49,25 +50,25 @@ export class ResultsScene extends Phaser.Scene {
     bg.fillStyle(gameover ? 0xd8453a : 0xffca68, 0.95).fillRect(cx - cardW / 2, cy - cardH / 2, cardW, 5);
 
     const campaignComplete = !gameover && episode === 6;
-    this.add.text(cx, gameover ? 104 : 78, gameover ? 'МИССИЯ ПРОВАЛЕНА' : campaignComplete ? 'КАМПАНИЯ ЗАВЕРШЕНА · ФИНАЛ' : `ЭПИЗОД ${episode} ПРОЙДЕН`, {
+    this.add.text(cx, gameover ? 104 : 78, gameover ? tr("МИССИЯ ПРОВАЛЕНА") : campaignComplete ? tr("КАМПАНИЯ ЗАВЕРШЕНА · ФИНАЛ") : tr("ЭПИЗОД __RS0__ ПРОЙДЕН", episode), {
       fontFamily: 'monospace', fontSize: gameover ? '36px' : campaignComplete ? '28px' : '32px', fontStyle: 'bold',
       color: gameover ? '#ff645c' : campaignComplete ? '#ffe27a' : '#7fe6f2',
       stroke: '#1e1008', strokeThickness: 5,
     }).setOrigin(0.5).setDepth(5);
 
     const briefing = !gameover
-      ? (episode === 1 ? 'Кран разбит, но сигнал потянул дальше по ветке.'
-        : episode === 2 ? 'Бронепоезд встал. След сигнала уходит глубже в джунгли.'
-        : episode === 3 ? 'Сердце колонии рассыпалось, но ретрансляторы под землёй ещё работают.'
-        : episode === 4 ? 'Комплекс «Нуль» обесточен. Записи ведут на полярный пост «Север».'
-        : episode === 5 ? '«Цитадель-9» остановлена. Спуск к основанию «Маяка-13» свободен.'
-        : '«Альфа-13» разбита, вышки замолкли. Над островом снова чистый эфир.')
-      : (episode === 6 ? '«Альфа-13» задавила помехами. Сначала глуши три узла питания в шахте.'
-        : episode === 5 ? 'Холод и щиты «Цитадели-9» оказались крепче. Отключай термоконтуры на башнях [E].'
-        : episode === 4 ? 'Створы «Нуля» остались закрыты. Сними хотя бы два терминала.'
-        : episode === 3 ? 'Споры накрыли отряд. Сожги по пути коконы, чтобы ослабить Сердце.'
-        : episode === 2 ? 'Бронепоезд ушёл в тоннель. Держи темп и бей с самого старта.'
-        : 'Катер вернётся за тобой на рассвете. Попробуй прорваться ещё раз.');
+      ? (episode === 1 ? tr("Кран разбит, но сигнал потянул дальше по ветке.")
+        : episode === 2 ? tr("Бронепоезд встал. След сигнала уходит глубже в джунгли.")
+        : episode === 3 ? tr("Сердце колонии рассыпалось, но ретрансляторы под землёй ещё работают.")
+        : episode === 4 ? tr("Комплекс «Нуль» обесточен. Записи ведут на полярный пост «Север».")
+        : episode === 5 ? tr("«Цитадель-9» остановлена. Спуск к основанию «Маяка-13» свободен.")
+        : tr("«Альфа-13» разбита, вышки замолкли. Над островом снова чистый эфир."))
+      : (episode === 6 ? tr("«Альфа-13» задавила помехами. Сначала глуши три узла питания в шахте.")
+        : episode === 5 ? tr("Холод и щиты «Цитадели-9» оказались крепче. Отключай термоконтуры на башнях [E].")
+        : episode === 4 ? tr("Створы «Нуля» остались закрыты. Сними хотя бы два терминала.")
+        : episode === 3 ? tr("Споры накрыли отряд. Сожги по пути коконы, чтобы ослабить Сердце.")
+        : episode === 2 ? tr("Бронепоезд ушёл в тоннель. Держи темп и бей с самого старта.")
+        : tr("Катер вернётся за тобой на рассвете. Попробуй прорваться ещё раз."));
 
     this.add.text(cx, gameover ? 152 : 114, briefing, {
       fontFamily: 'monospace', fontSize: '13px', color: gameover ? '#a8b4c4' : '#ff7ce2',
@@ -75,12 +76,12 @@ export class ResultsScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(5);
 
     if (!gameover) {
-      const nextTease = episode === 1 ? 'СЛЕДУЮЩАЯ МИССИЯ: «Бронепоезд №7»'
-        : episode === 2 ? 'СЛЕДУЮЩАЯ МИССИЯ: «Зелёная зона»'
-        : episode === 3 ? 'СЛЕДУЮЩАЯ МИССИЯ: «Комплекс «Нуль»»'
-        : episode === 4 ? 'СЛЕДУЮЩАЯ МИССИЯ: «Бастион «Север»»'
-        : episode === 5 ? 'ФИНАЛЬНАЯ МИССИЯ: «Ядро «Маяк-13»»'
-        : 'ЭПИЛОГ: БОЦМАН САЖАЕТ «КАСАТКУ» · ОСТРОВ ОСВОБОЖДЁН (6/6)';
+      const nextTease = episode === 1 ? tr("СЛЕДУЮЩАЯ МИССИЯ: «Бронепоезд №7»")
+        : episode === 2 ? tr("СЛЕДУЮЩАЯ МИССИЯ: «Зелёная зона»")
+        : episode === 3 ? tr("СЛЕДУЮЩАЯ МИССИЯ: «Комплекс «Нуль»»")
+        : episode === 4 ? tr("СЛЕДУЮЩАЯ МИССИЯ: «Бастион «Север»»")
+        : episode === 5 ? tr("ФИНАЛЬНАЯ МИССИЯ: «Ядро «Маяк-13»»")
+        : tr("ЭПИЛОГ: БОЦМАН САЖАЕТ «КАСАТКУ» · ОСТРОВ ОСВОБОЖДЁН (6/6)");
       this.add.text(cx, 141, nextTease, {
         fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#ffe590',
       }).setOrigin(0.5).setDepth(5);
@@ -95,40 +96,40 @@ export class ResultsScene extends Phaser.Scene {
     const heaters = Number(this.registry.get('heatersDisabled') ?? 0);
     const anchors = Number(this.registry.get('anchorsDisabled') ?? 0);
     const objLine = episode === 1
-      ? `ПЕРЕХВАТЫ:     ${run.intel}/3${run.intel === 3 ? ' ★ ВСЕ!' : ''}`
-      : episode === 2 ? 'БРОНЕПОЕЗД №7 · ПУТЬ ОТКРЫТ'
-      : episode === 3 ? `КОКОНЫ:        ${this.registry.get('podsDestroyed') ?? 0}/3`
-      : episode === 4 ? `КОДЫ ДОСТУПА:  ${this.registry.get('terminalsHacked') ?? 0}/3`
-      : episode === 5 ? `ТЕРМОКОНТУРЫ:  ${heaters}/3${heaters === 3 ? ' ★ ВСЕ!' : ''}`
-      : `УЗЛЫ «АЛЬФЫ»:  ${anchors}/3${anchors === 3 ? ' ★ ВСЕ!' : ''}`;
+      ? tr("ПЕРЕХВАТЫ:     __RS0__/3__RS1__", run.intel, run.intel === 3 ? tr(" ★ ВСЕ!") : '')
+      : episode === 2 ? tr("БРОНЕПОЕЗД №7 · ПУТЬ ОТКРЫТ")
+      : episode === 3 ? tr("КОКОНЫ:        __RS0__/3", this.registry.get('podsDestroyed') ?? 0)
+      : episode === 4 ? tr("КОДЫ ДОСТУПА:  __RS0__/3", this.registry.get('terminalsHacked') ?? 0)
+      : episode === 5 ? tr("ТЕРМОКОНТУРЫ:  __RS0__/3__RS1__", heaters, heaters === 3 ? tr(" ★ ВСЕ!") : '')
+      : tr("УЗЛЫ «АЛЬФЫ»:  __RS0__/3__RS1__", anchors, anchors === 3 ? tr(" ★ ВСЕ!") : '');
 
     if (!gameover && breakdown) {
-      this.add.text(160, boxY + 11, `БОЕВЫЕ (×${breakdown.multiplier}):  ${breakdown.combatScore}`, {
+      this.add.text(160, boxY + 11, tr("БОЕВЫЕ (×__RS0__):  __RS1__", breakdown.multiplier, breakdown.combatScore), {
         fontFamily: 'monospace', fontSize: '12px', color: '#b7d5ec',
       }).setDepth(5);
-      this.add.text(160, boxY + 30, `ГЛАВА ${episode} (×${breakdown.multiplier}):   +${breakdown.clearBonus}`, {
+      this.add.text(160, boxY + 30, tr("ГЛАВА __RS0__ (×__RS1__):   +__RS2__", episode, breakdown.multiplier, breakdown.clearBonus), {
         fontFamily: 'monospace', fontSize: '12px', color: '#9cf5c4',
       }).setDepth(5);
-      this.add.text(160, boxY + 49, `ЖИЗНИ (${breakdown.livesRemaining}) И СКОРОСТЬ (${formatDuration(breakdown.elapsedSec)}): +${breakdown.livesBonus + breakdown.timeBonus}`, {
+      this.add.text(160, boxY + 49, tr("ЖИЗНИ (__RS0__) И СКОРОСТЬ (__RS1__): +__RS2__", breakdown.livesRemaining, formatDuration(breakdown.elapsedSec), breakdown.livesBonus + breakdown.timeBonus), {
         fontFamily: 'monospace', fontSize: '12px', color: '#8ef5ff',
       }).setDepth(5);
-      this.add.text(160, boxY + 75, `ИТОГО ОЧКОВ: ${score}`, {
+      this.add.text(160, boxY + 75, tr("ИТОГО ОЧКОВ: __RS0__", score), {
         fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold', color: '#ffd24a',
       }).setDepth(5);
-      this.add.text(160, boxY + 104, `СЛОЖНОСТЬ:   ${DIFFICULTY[run.difficulty].name} (×${DIFFICULTY[run.difficulty].scoreBonus})  · РЕК ${run.best}`, {
+      this.add.text(160, boxY + 104, tr("СЛОЖНОСТЬ:   __RS0__ (×__RS1__)  · РЕК __RS2__", DIFFICULTY[run.difficulty].name, DIFFICULTY[run.difficulty].scoreBonus, run.best), {
         fontFamily: 'monospace', fontSize: '12px', color: '#d5e2ee',
       }).setDepth(5);
       this.add.text(160, boxY + 126, objLine, {
         fontFamily: 'monospace', fontSize: '12px', color: '#8effdf',
       }).setDepth(5);
     } else {
-      this.add.text(162, boxY + 16, `ИТОГОВЫЙ СЧЁТ:   ${score}`, {
+      this.add.text(162, boxY + 16, tr("ИТОГОВЫЙ СЧЁТ:   __RS0__", score), {
         fontFamily: 'monospace', fontSize: '20px', fontStyle: 'bold', color: '#ffd24a',
       }).setDepth(5);
-      this.add.text(162, boxY + 50, `ЛУЧШИЙ РЕКОРД:   ${run.best}`, {
+      this.add.text(162, boxY + 50, tr("ЛУЧШИЙ РЕКОРД:   __RS0__", run.best), {
         fontFamily: 'monospace', fontSize: '14px', color: '#9ed8f2',
       }).setDepth(5);
-      this.add.text(162, boxY + 74, `СЛОЖНОСТЬ:       ${DIFFICULTY[run.difficulty].name} (×${DIFFICULTY[run.difficulty].scoreBonus})`, {
+      this.add.text(162, boxY + 74, tr("СЛОЖНОСТЬ:       __RS0__ (×__RS1__)", DIFFICULTY[run.difficulty].name, DIFFICULTY[run.difficulty].scoreBonus), {
         fontFamily: 'monospace', fontSize: '14px', color: '#cfe0ee',
       }).setDepth(5);
       this.add.text(162, boxY + 102, objLine, {
@@ -149,14 +150,14 @@ export class ResultsScene extends Phaser.Scene {
 
     bg.fillStyle(0x101826, 0.95).fillRect(606, boxY, 210, boxH);
     bg.lineStyle(2, gameover ? 0xd8453a : 0xffca68, 0.9).strokeRect(606, boxY, 210, boxH);
-    this.add.text(711, boxY + 20, 'РАНГ МИССИИ', { fontFamily: 'monospace', fontSize: '11px', color: '#8ea3b8' }).setOrigin(0.5).setDepth(5);
+    this.add.text(711, boxY + 20, tr("РАНГ МИССИИ"), { fontFamily: 'monospace', fontSize: '11px', color: '#8ea3b8' }).setOrigin(0.5).setDepth(5);
     const rankTxt = this.add.text(711, boxY + boxH * 0.62, grade, {
       fontFamily: 'monospace', fontSize: '70px', fontStyle: 'bold', color: gradeCol,
     }).setOrigin(0.5).setDepth(5).setScale(1.8).setAlpha(0);
     this.tweens.add({ targets: rankTxt, scale: 1, alpha: 1, duration: 360, delay: 180, ease: 'Back.easeOut' });
 
     if (gameover && run.difficulty === 'hardcore') {
-      this.add.text(cx, 358, 'ХАРДКОР: ОДНА ЖИЗНЬ, ЗАТО МНОЖИТЕЛЬ ×2 К ОЧКАМ', {
+      this.add.text(cx, 358, tr("ХАРДКОР: ОДНА ЖИЗНЬ, ЗАТО МНОЖИТЕЛЬ ×2 К ОЧКАМ"), {
         fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#ff8a6b',
       }).setOrigin(0.5).setDepth(5);
     }
@@ -175,7 +176,7 @@ export class ResultsScene extends Phaser.Scene {
 
     // Action Buttons
     const btnY = gameover ? 416 : 464;
-    const backBtn = this.add.text(gameover || episode === 6 ? cx : cx - 155, btnY, 'ENTER — В МЕНЮ', {
+    const backBtn = this.add.text(gameover || episode === 6 ? cx : cx - 155, btnY, tr("ENTER — В МЕНЮ"), {
       fontFamily: 'monospace', fontSize: '17px', fontStyle: 'bold', color: '#f5ffe9',
       backgroundColor: '#1a273a', padding: { x: 18, y: 8 },
     }).setOrigin(0.5).setDepth(6).setInteractive({ useHandCursor: true });
@@ -200,11 +201,11 @@ export class ResultsScene extends Phaser.Scene {
     let onward: (() => void) | undefined;
     if (!gameover && episode < 6) {
       const next = this.add.text(cx + 150, btnY,
-        episode === 1 ? '▶ C — БРОНЕПОЕЗД №7'
-          : episode === 2 ? '▶ C — ЗЕЛЁНАЯ ЗОНА'
-            : episode === 3 ? '▶ C — КОМПЛЕКС «НУЛЬ»'
-              : episode === 4 ? '▶ C — БАСТИОН «СЕВЕР»'
-                : '▶ C — ЯДРО «МАЯК-13»', {
+        episode === 1 ? tr("▶ C — БРОНЕПОЕЗД №7")
+          : episode === 2 ? tr("▶ C — ЗЕЛЁНАЯ ЗОНА")
+            : episode === 3 ? tr("▶ C — КОМПЛЕКС «НУЛЬ»")
+              : episode === 4 ? tr("▶ C — БАСТИОН «СЕВЕР»")
+                : tr("▶ C — ЯДРО «МАЯК-13»"), {
           fontFamily: 'monospace', fontSize: '17px', fontStyle: 'bold', color: '#9effeb',
           backgroundColor: '#194a56', padding: { x: 18, y: 8 },
         }).setOrigin(0.5).setDepth(6).setInteractive({ useHandCursor: true });
@@ -281,7 +282,7 @@ export class ResultsScene extends Phaser.Scene {
 
     const label = document.createElement('label');
     label.htmlFor = 'rs-nick-input';
-    label.textContent = `ТАБЛИЦА РЕКОРДОВ (${DIFFICULTY_META[run.difficulty].title}, ×${DIFFICULTY[run.difficulty].scoreBonus}):`;
+    label.textContent = tr("ТАБЛИЦА РЕКОРДОВ (__RS0__, ×__RS1__):", DIFFICULTY_META[run.difficulty].title, DIFFICULTY[run.difficulty].scoreBonus);
     label.style.cssText = 'font-size:12px;color:#ffd885;font-weight:700;flex:1 1 100%;margin:0;';
 
     const input = document.createElement('input');
@@ -292,7 +293,7 @@ export class ResultsScene extends Phaser.Scene {
     input.minLength = 2;
     input.maxLength = 16;
     input.value = getLastNickname();
-    input.placeholder = 'Позывной (2–16 симв.)';
+    input.placeholder = tr("Позывной (2–16 симв.)");
     input.setAttribute('autocomplete', 'nickname');
     input.setAttribute('autocorrect', 'off');
     input.setAttribute('autocapitalize', 'none');
@@ -313,7 +314,7 @@ export class ResultsScene extends Phaser.Scene {
 
     const submit = document.createElement('button');
     submit.type = 'submit';
-    submit.textContent = 'СОХРАНИТЬ РЕЗУЛЬТАТ';
+    submit.textContent = tr("СОХРАНИТЬ РЕЗУЛЬТАТ");
     submit.style.cssText = [
       'min-height:36px',
       'padding:6px 14px',
@@ -401,7 +402,7 @@ export class ResultsScene extends Phaser.Scene {
       submit.disabled = true;
       status.dataset.err = '';
       status.style.color = '#8ef5dc';
-      status.textContent = 'Сохраняем результат для вашего профиля…';
+      status.textContent = tr("Сохраняем результат для вашего профиля…");
       pending = (async () => {
         try {
           const result = await submitOnlineScore({
@@ -415,21 +416,21 @@ export class ResultsScene extends Phaser.Scene {
             elapsedSec: opts.elapsedSec,
           });
           onlineSaved = true;
-          submit.textContent = 'СОХРАНЕНО ✓';
+          submit.textContent = tr("СОХРАНЕНО ✓");
           submit.style.background = '#75e8c8';
           input.disabled = true;
-          const resultText = result.improved ? 'Личный рекорд миссии обновлён.' : 'Лучший результат миссии сохранён.';
-          const rankText = result.rank === null ? ' Вне топ-15.' : ' Место #' + result.rank + '.';
+          const resultText = result.improved ? tr("Личный рекорд миссии обновлён.") : tr("Лучший результат миссии сохранён.");
+          const rankText = result.rank === null ? tr(" Вне топ-15.") : tr(" Место #") + result.rank + '.';
           const campaignText = result.campaign?.completed
-            ? ' КАМПАНИЯ 6/6: ' + result.campaign.totalScore + ' очков. Общий рейтинг: #' + (result.campaign.rank ?? '—') + '.'
-            : result.campaign ? ' Кампания: ' + result.campaign.missions + '/6.' : '';
+            ? tr(" КАМПАНИЯ 6/6: ") + result.campaign.totalScore + tr(" очков. Общий рейтинг: #") + (result.campaign.rank ?? '—') + '.'
+            : result.campaign ? tr(" Кампания: ") + result.campaign.missions + '/6.' : '';
           status.textContent = '✓ ' + resultText + rankText + campaignText;
         } catch (error) {
           submit.disabled = false;
-          submit.textContent = 'ПОВТОРИТЬ ОТПРАВКУ';
+          submit.textContent = tr("ПОВТОРИТЬ ОТПРАВКУ");
           status.style.color = '#ffbc85';
-          status.textContent = 'Результат сохранён в этом браузере. Сервер: ' +
-            (error instanceof Error ? error.message : 'Ошибка соединения');
+          status.textContent = tr("Результат сохранён в этом браузере. Сервер: ") +
+            (error instanceof Error ? error.message : tr("Ошибка соединения"));
         } finally {
           pending = null;
         }
