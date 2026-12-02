@@ -20,8 +20,8 @@
       const game = window.__RS_GAME__;
       if (game && !game.scene.isActive('Menu') && !game.scene.isActive('Boot')) {
         const message = lang === 'en'
-          ? 'Changing language reloads the game and ends the current run. Continue?'
-          : 'Смена языка перезапустит игру и завершит текущее прохождение. Продолжить?';
+          ? 'Changing the language will restart the game and end your current run. Continue?'
+          : 'При смене языка игра перезапустится, а текущая попытка завершится. Продолжить?';
         if (!window.confirm(message)) { event.preventDefault(); return; }
       }
       try { localStorage.setItem(preference, link.dataset.rsLanguage); } catch { /* optional */ }
