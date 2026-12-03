@@ -1,7 +1,8 @@
 import english from './i18n-en.json';
+import russian from './i18n-ru.json';
 
 export type Locale = 'ru' | 'en';
-const catalog: Readonly<Record<string, string>> = english;
+const catalogs: Record<Locale, Readonly<Record<string, string>>> = { en: english, ru: russian };
 
 /** The URL-selected document language is fixed for the lifetime of the game scene. */
 export function getLocale(): Locale {
@@ -10,7 +11,8 @@ export function getLocale(): Locale {
 
 /** Keep identifiers and game state independent of translated display text. */
 export function translate(locale: Locale, source: string, ...values: unknown[]): string {
-  const pattern = locale === 'en' && Object.hasOwn(catalog, source) ? catalog[source] : source;
+  const catalog = catalogs[locale];
+  const pattern = Object.hasOwn(catalog, source) ? catalog[source] : source;
   return pattern.replace(/__RS(\d+)__/g, (match, index: string) =>
     Number(index) < values.length ? String(values[Number(index)]) : match);
 }
